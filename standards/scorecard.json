@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-29 12:36Z",
+ "generated": "2026-11-30 14:28Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -381,21 +381,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 114 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 152 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 90 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 66 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "114 ms to first response (budget 800 ms)"
+     "evidence": "152 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -1661,14 +1661,14 @@
    "status": "active",
    "product": "Jarvis architecture",
    "url": "",
-   "score": 37.3,
+   "score": 46.3,
    "grade": "C",
    "bar": "A++",
    "meets_bar": false,
    "severity": "P0",
    "private": true,
-   "must_failing_count": 12,
-   "failing_count": 18
+   "must_failing_count": 10,
+   "failing_count": 16
   },
   {
    "repo": ".github",
@@ -1943,7 +1943,7 @@
    "status": "active",
    "product": "agent-send-gate",
    "url": "",
-   "score": 32.8,
+   "score": 46.3,
    "grade": "C",
    "bar": "A++",
    "meets_bar": false,
@@ -1954,10 +1954,7 @@
     "SEC-1",
     "SEC-2",
     "SEC-3",
-    "QA-1",
-    "QA-2",
     "DOC-2",
-    "DOC-3",
     "DOC-6",
     "DOC-8",
     "DOC-9"
@@ -1974,11 +1971,8 @@
     "SEC-5",
     "SEC-7",
     "SEC-10",
-    "QA-1",
-    "QA-2",
     "QA-3",
     "DOC-2",
-    "DOC-3",
     "DOC-4",
     "DOC-5",
     "DOC-6",
@@ -2063,7 +2057,7 @@
      "level": "MUST",
      "desc": "Workflows declare least-privilege `permissions:`",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "every workflow declares least-privilege permissions (workflow-level read-only, or on every job)"
     },
     {
      "id": "SEC-7",
@@ -2091,20 +2085,20 @@
      "level": "MUST",
      "desc": "Every action referenced by a workflow is pinned by full-length commit SHA (no tag or branch pins)",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "all action refs pinned by full-length SHA"
     },
     {
      "id": "QA-1",
      "level": "MUST",
      "desc": "CI workflow runs tests on PRs",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "QA-2",
      "level": "MUST",
      "desc": "Linter/formatter enforced in CI (ruff/eslint/biome/prettier)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -2132,7 +2126,7 @@
      "id": "DOC-3",
      "level": "MUST",
      "desc": "CHANGELOG.md (Keep a Changelog)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -2346,7 +2340,7 @@
    "status": "active",
    "product": "vertciti Helm — Miao 的个人 AI 团队 App（N=1）",
    "url": "https://huiiim.github.io/helm/",
-   "score": 39.8,
+   "score": 38.7,
    "grade": "C",
    "bar": "A++",
    "meets_bar": false,
@@ -2376,6 +2370,7 @@
     "SEC-3",
     "SEC-4",
     "SEC-5",
+    "SEC-7",
     "SEC-9",
     "QA-1",
     "QA-2",
@@ -2482,7 +2477,7 @@
      "id": "SEC-7",
      "level": "SHOULD",
      "desc": ".env.example documents config; .env is git-ignored",
-     "ok": true,
+     "ok": false,
      "evidence": ""
     },
     {
@@ -2679,21 +2674,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 223 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 167 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 121 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 43 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "223 ms to first response (budget 800 ms)"
+     "evidence": "167 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
