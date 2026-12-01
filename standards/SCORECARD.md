@@ -1,13 +1,13 @@
 # Portfolio scorecard · 组合记分卡
 
-Generated 2026-11-30 14:28Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
+Generated 2026-12-01 21:57Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
 
 | repo | kind/status | score | grade | bar | incident | failing (MUST in bold) |
 |---|---|---:|---|---|---|---|
 | miao-ai | app/active | 100.0 | S | ✓ | — | — |
 | vertciti-translator | app/active | 88.2 | A | ✗ | P0 | 9 failing (1 MUST); private repo: detail in its own incident issue |
 | vertciti-chat | app/active | 71.0 | B | ✗ | P1 | 19 failing (4 MUST); private repo: detail in its own incident issue |
-| echowatch | app/active | 90.3 | A++ | ✗ | P0 | 5 failing (2 MUST); private repo: detail in its own incident issue |
+| echowatch | app/active | 86.0 | A | ✗ | P0 | **SEC-6**, **SEC-8**, SEC-9, SEC-10, **REL-1**, REL-2, PERF-1 |
 | vertciti-dealdesk | app/active | 94.6 | A++ | ✗ | P0 | SEC-9, **REL-1**, REL-2 |
 | phonehands | library/active | 98.5 | S | ✓ | — | SEC-10 |
 | founder-visual-director | skill/active | 98.2 | S | ✓ | — | DOC-5 |
@@ -39,16 +39,22 @@ Generated 2026-11-30 14:28Z by `standards/audit.py` (independent assessor; live 
 ### P0 · vertciti-dealdesk · 94.6 (A++)
 
 - `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, referrer-policy
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 152 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 66 ms
-
-### P0 · echowatch · 90.3 (A++)
-
-- Private repository: 5 failing check(s), 2 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 32 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 19 ms
 
 ### P0 · vertciti-translator · 88.2 (A)
 
 - Private repository: 9 failing check(s), 1 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
+
+### P0 · echowatch · 86.0 (A)
+
+- `SEC-6` MUST FAIL: Workflows declare least-privilege `permissions:` — release.yml: workflow-level contents: write, packages: write (move write scopes to the job)
+- `SEC-8` MUST FAIL: Workflows set timeout-minutes (no 6h runaway jobs)
+- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> timed out in 12044 ms
+- `SEC-10` SHOULD FAIL: Reproducible dependencies: lockfile or pinned requirements for every manifest
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> timed out in 12044 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> timed out in 12013 ms
+- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> timed out in 12044 ms
 
 ### P0 · vertciti-anchors · 67.7 (C)
 
@@ -150,7 +156,7 @@ Generated 2026-11-30 14:28Z by `standards/audit.py` (independent assessor; live 
 - `UI-2` SHOULD FAIL: dna-drift check wired in CI (vendored DNA cannot silently diverge)
 - `OPS-1` MUST FAIL: Health endpoint (/healthz or /health)
 - `OPS-5` SHOULD FAIL: Structured logs with a request/trace id (OpenTelemetry-style)
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 43 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 64 ms
 - `PUB-2` SHOULD FAIL: Public demo or product URL registered and named in README (outsiders can see it run) — README does not mention huiiim.github.io
 - `CONT-1` SHOULD FAIL: Runbook (docs/RUNBOOK.md): deploy, rollback, backup, restore, key rotation
 - `CONT-2` SHOULD FAIL: Backup and restore are written down (a restore never tested is not a backup)
@@ -197,9 +203,9 @@ Generated 2026-11-30 14:28Z by `standards/audit.py` (independent assessor; live 
 | AUTH-2 SPF | MUST | ✅ PASS | v=spf1 include:zohomail.com ~all |
 | AUTH-2 DKIM | MUST | ❌ FAIL | resend: 1024 位（需 ≥2048） |
 | AUTH-3 DMARC | MUST | ✅ PASS | p=reject +rua |
-| AUTH-4 MTA-STS | MUST | ❌ FAIL | mode=testing |
+| AUTH-4 MTA-STS | MUST | ❌ FAIL | mode=取不到策略文件 |
 | AUTH-4 TLS-RPT | MUST | ✅ PASS | v=TLSRPTv1; rua=mailto:contact@vertciti.com |
-| AUTH-5 CAA | MUST | ✅ PASS | 0 iodef "mailto:contact@vertciti.com", 0 issue "letsencrypt.org", 0 issue "pki.goog" |
+| AUTH-5 CAA | MUST | ✅ PASS | 0 issue "letsencrypt.org", 0 issue "pki.goog", 0 iodef "mailto:contact@vertciti.com" |
 | AUTH-6 BIMI | SHOULD | 🟡 WARN | 无 BIMI（DMARC 到 reject 后再做） |
 
 **selector `zmail`: FAIL** — at least one AUTH MUST failed or could not be shown to pass (UNMET).
@@ -209,7 +215,7 @@ Generated 2026-11-30 14:28Z by `standards/audit.py` (independent assessor; live 
 | AUTH-2 SPF | MUST | ✅ PASS | v=spf1 include:zohomail.com ~all |
 | AUTH-2 DKIM | MUST | ❌ FAIL | zmail: 1024 位（需 ≥2048） |
 | AUTH-3 DMARC | MUST | ✅ PASS | p=reject +rua |
-| AUTH-4 MTA-STS | MUST | ❌ FAIL | mode=testing |
+| AUTH-4 MTA-STS | MUST | ❌ FAIL | mode=取不到策略文件 |
 | AUTH-4 TLS-RPT | MUST | ✅ PASS | v=TLSRPTv1; rua=mailto:contact@vertciti.com |
-| AUTH-5 CAA | MUST | ✅ PASS | 0 iodef "mailto:contact@vertciti.com", 0 issue "letsencrypt.org", 0 issue "pki.goog" |
+| AUTH-5 CAA | MUST | ✅ PASS | 0 issue "letsencrypt.org", 0 issue "pki.goog", 0 iodef "mailto:contact@vertciti.com" |
 | AUTH-6 BIMI | SHOULD | 🟡 WARN | 无 BIMI（DMARC 到 reject 后再做） |
