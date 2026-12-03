@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01 21:57Z",
+ "generated": "2026-12-03 03:08Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -17,8 +17,8 @@
  "missing_repos": [],
  "summary": {
   "repos": 27,
-  "at_bar": 9,
-  "incidents": 18
+  "at_bar": 10,
+  "incidents": 17
  },
  "repos": [
   {
@@ -190,7 +190,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12044 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12142 ms"
     },
     {
      "id": "SEC-10",
@@ -372,21 +372,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12044 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12142 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/healthz -> timed out in 12013 ms"
+     "evidence": "https://demo.vertciti.com/healthz -> timed out in 12089 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12044 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12142 ms"
     },
     {
      "id": "PUB-2",
@@ -739,21 +739,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 32 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 144 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 19 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 179 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "32 ms to first response (budget 800 ms)"
+     "evidence": "144 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -3032,21 +3032,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 137 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 288 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 64 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 154 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "137 ms to first response (budget 800 ms)"
+     "evidence": "288 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -3105,38 +3105,15 @@
    "status": "active",
    "product": "skill-card-gate",
    "url": "",
-   "score": 42.9,
-   "grade": "C",
+   "score": 98.2,
+   "grade": "S",
    "bar": "A++",
-   "meets_bar": false,
-   "severity": "P0",
-   "must_failing": [
-    "GOV-2",
-    "GOV-4",
-    "SEC-1",
-    "SEC-2",
-    "DOC-2",
-    "DOC-3",
-    "DOC-6",
-    "DOC-8",
-    "DOC-9"
-   ],
+   "meets_bar": true,
+   "severity": null,
+   "must_failing": [],
    "unprobed": [],
    "failing": [
-    "GOV-2",
-    "GOV-3",
-    "GOV-4",
-    "SEC-1",
-    "SEC-2",
-    "SEC-5",
-    "DOC-2",
-    "DOC-3",
-    "DOC-5",
-    "DOC-6",
-    "DOC-7",
-    "DOC-8",
-    "DOC-9",
-    "DOC-11"
+    "DOC-5"
    ],
    "not_applicable": [],
    "checks": [
@@ -3151,42 +3128,42 @@
      "id": "GOV-2",
      "level": "MUST",
      "desc": "CODEOWNERS routes reviews",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "GOV-3",
      "level": "SHOULD",
      "desc": ".editorconfig for consistent whitespace",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "GOV-4",
      "level": "MUST",
      "desc": "Status is stated honestly in README (active/archive/early/etc.)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "SEC-1",
      "level": "MUST",
      "desc": "Secret scanning in CI (gitleaks or equivalent)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "SEC-2",
      "level": "MUST",
      "desc": "Dependabot covers github-actions + every package ecosystem in repo",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "SEC-5",
      "level": "SHOULD",
      "desc": "OpenSSF Scorecard published",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3194,7 +3171,7 @@
      "level": "MUST",
      "desc": "Workflows declare least-privilege `permissions:`",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "every workflow declares least-privilege permissions (workflow-level read-only, or on every job)"
     },
     {
      "id": "SEC-8",
@@ -3208,7 +3185,7 @@
      "level": "MUST",
      "desc": "Every action referenced by a workflow is pinned by full-length commit SHA (no tag or branch pins)",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "all action refs pinned by full-length SHA"
     },
     {
      "id": "DOC-1",
@@ -3221,14 +3198,14 @@
      "id": "DOC-2",
      "level": "MUST",
      "desc": "Product one-pager docs/PRODUCT.md",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "DOC-3",
      "level": "MUST",
      "desc": "CHANGELOG.md (Keep a Changelog)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3242,28 +3219,28 @@
      "id": "DOC-6",
      "level": "MUST",
      "desc": "README links back to vertciti.com",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "DOC-7",
      "level": "SHOULD",
      "desc": "README has security + license section",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "DOC-8",
      "level": "MUST",
      "desc": "README is left-aligned (no align=center / <center>)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "DOC-9",
      "level": "MUST",
      "desc": "README has no badge strip (shields.io / badge.svg render as '?' in private repos and the mobile app)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3277,7 +3254,7 @@
      "id": "DOC-11",
      "level": "SHOULD",
      "desc": "Bilingual (zh + en) README or localised UI",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
