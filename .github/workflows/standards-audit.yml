@@ -96,7 +96,7 @@ jobs:
           PY
           while read -r name; do
             if [ "$name" = ".github" ]; then ln -s "$GITHUB_WORKSPACE" /tmp/portfolio/.github; continue; fi
-            src="$name"; [ "$name" = "miao-ai" ] && src="anomalies-autogpt"
+            src="$name"
             [ "$name" = "vertciti-prototype" ] && src="vertcity-prototype"
             if ! gh repo clone "HUIIIM/$src" "/tmp/portfolio/$name" -- --depth 1 -q 2>/tmp/err; then
               echo "::error::$name: clone failed ($(tail -1 /tmp/err)) — graded MISSING (0, C, P0)"

@@ -88,14 +88,15 @@ class IncidentLifecycle(unittest.TestCase):
         self.assertEqual(out["phonehands"], "clean")
         self.assertFalse(gh.did("phonehands", "close"))
 
-    def test_missing_repo_is_skipped_and_alias_used_otherwise(self):
+    def test_missing_repo_is_skipped_and_registry_name_used_otherwise(self):
         gh = FakeGh()
         out = incidents.process(self.card(row("miao-ai", False, "P0", missing=True)), REG, incidents.Filer(gh))
         self.assertEqual(out["miao-ai"], "skipped (MISSING)")
         self.assertEqual(gh.calls, [])
         gh2 = FakeGh()
         incidents.process(self.card(row("miao-ai", False, "P1")), REG, incidents.Filer(gh2))
-        self.assertTrue(gh2.did("anomalies-autogpt", "create"))
+        self.assertTrue(gh2.did("miao-ai", "create"))
+        self.assertFalse(gh2.did("anomalies-autogpt", "create"))
 
     def test_non_active_repos_are_ignored(self):
         gh = FakeGh()
