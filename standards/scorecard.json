@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-06 12:38Z",
+ "generated": "2026-12-07 14:14Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -190,7 +190,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12037 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12053 ms"
     },
     {
      "id": "SEC-10",
@@ -372,21 +372,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12037 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12053 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/healthz -> timed out in 12009 ms"
+     "evidence": "https://demo.vertciti.com/healthz -> timed out in 12013 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> timed out in 12037 ms"
+     "evidence": "https://demo.vertciti.com/ -> timed out in 12053 ms"
     },
     {
      "id": "PUB-2",
@@ -746,7 +746,7 @@
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 46 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 40 ms"
     },
     {
      "id": "PERF-1",
@@ -3032,21 +3032,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 214 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 147 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 114 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 350 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "214 ms to first response (budget 800 ms)"
+     "evidence": "147 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
