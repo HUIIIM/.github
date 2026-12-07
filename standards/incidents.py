@@ -31,7 +31,7 @@ HERE = Path(__file__).resolve().parent
 LABEL = "standards-incident"
 LABEL_COLORS = {LABEL: "B60205", "P0": "B60205", "P1": "D93F0B", "P2": "FBCA04"}
 SEVERITIES = ("P0", "P1", "P2")
-ALIAS = {"miao-ai": "anomalies-autogpt", "vertciti-prototype": "vertcity-prototype"}
+ALIAS = {"vertciti-prototype": "vertcity-prototype"}
 CARD_URL = "https://github.com/HUIIIM/.github/blob/main/standards/SCORECARD.md"
 
 
