@@ -47,12 +47,20 @@ jobs:
         env:
           VENDORED: ${{ inputs.vendored }}
           FLAVOR: ${{ inputs.flavor }}
+          REF: ${{ inputs.ref }}
         run: |
           upstream=".dna-upstream/design/dist/$FLAVOR"
+          # Snapshot identity (#153): prove which upstream copy was compared, so a stale read
+          # can be told apart from a real sync. Printed on both the sync and the drift path.
+          commit=$(git -C .dna-upstream rev-parse HEAD)
+          blob=$(git -C .dna-upstream rev-parse "HEAD:design/dist/$FLAVOR")
+          vblob=$(git hash-object "$VENDORED")
+          identity="ref=$REF upstream_commit=$commit upstream_blob=$blob vendored_blob=$vblob"
+          echo "DNA compare: $identity"
           if diff -q "$upstream" "$VENDORED" >/dev/null; then
-            echo "DNA in sync: $(head -1 "$upstream")"
+            echo "DNA in sync: $(head -1 "$upstream") ($identity)"
             exit 0
           fi
-          echo "::error file=$VENDORED::Vendored DNA differs from HUIIIM/.github design/dist/$FLAVOR ($(head -1 "$upstream")). Re-copy it; never edit the vendored file."
+          echo "::error file=$VENDORED::Vendored DNA differs from HUIIIM/.github design/dist/$FLAVOR ($(head -1 "$upstream"); $identity). Re-copy it; never edit the vendored file."
           diff "$upstream" "$VENDORED" | head -40
           exit 1
