@@ -21,3 +21,7 @@ that doesn't define its own.
 
 Nothing secret ever lives in this repo — community files must stay public
 to cascade, so credentials and private notes stay out.
+
+---
+
+Jiahui Miao — Participates in 3GPP working on 6G core network standards; founder of [vertciti](https://vertciti.com/en/answers/vertciti/), building N=1 personal AI infrastructure.
