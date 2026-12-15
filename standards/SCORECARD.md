@@ -1,6 +1,6 @@
 # Portfolio scorecard · 组合记分卡
 
-Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
+Generated 2026-12-15 23:50Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
 
 | repo | kind/status | score | grade | bar | incident | failing (MUST in bold) |
 |---|---|---:|---|---|---|---|
@@ -12,7 +12,7 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 | phonehands | library/active | 98.5 | S | ✓ | — | SEC-10 |
 | founder-visual-director | skill/active | 98.2 | S | ✓ | — | DOC-5 |
 | think-tank | skill/active | 98.2 | S | ✓ | — | DOC-5 |
-| website-qa-gates | skill/active | 92.9 | A++ | ✗ | P1 | **SEC-2**, DOC-5 |
+| website-qa-gates | skill/active | 87.5 | A | ✗ | P1 | **SEC-2**, **SEC-8**, DOC-5 |
 | vertciti-security-watch | tool/active | 97.1 | S | ✓ | — | SEC-7, DOC-5 |
 | vertciti-website | site/active | 94.6 | A++ | ✗ | P1 | 1 failing (1 MUST); private repo: detail in its own incident issue |
 | fama | app/active | 98.8 | S | ✓ | — | 1 failing (0 MUST); private repo: detail in its own incident issue |
@@ -39,8 +39,8 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 ### P0 · vertciti-dealdesk · 94.6 (A++)
 
 - `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, referrer-policy
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 101 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 100 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 94 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 95 ms
 
 ### P0 · vertciti-translator · 88.2 (A)
 
@@ -50,11 +50,11 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 
 - `SEC-6` MUST FAIL: Workflows declare least-privilege `permissions:` — release.yml: workflow-level contents: write, packages: write (move write scopes to the job)
 - `SEC-8` MUST FAIL: Workflows set timeout-minutes (no 6h runaway jobs)
-- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms
+- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 85 ms
 - `SEC-10` SHOULD FAIL: Reproducible dependencies: lockfile or pinned requirements for every manifest
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 97 ms
-- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 85 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 44 ms
+- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 85 ms
 
 ### P0 · vertciti-anchors · 67.7 (C)
 
@@ -136,7 +136,7 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 - `UI-2` SHOULD FAIL: dna-drift check wired in CI (vendored DNA cannot silently diverge)
 - `OPS-1` MUST FAIL: Health endpoint (/healthz or /health)
 - `OPS-5` SHOULD FAIL: Structured logs with a request/trace id (OpenTelemetry-style)
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 131 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 177 ms
 - `PUB-2` SHOULD FAIL: Public demo or product URL registered and named in README (outsiders can see it run) — README does not mention huiiim.github.io
 - `CONT-1` SHOULD FAIL: Runbook (docs/RUNBOOK.md): deploy, rollback, backup, restore, key rotation
 - `CONT-2` SHOULD FAIL: Backup and restore are written down (a restore never tested is not a backup)
@@ -150,14 +150,15 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 
 - Private repository: 1 failing check(s), 1 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
 
-### P1 · website-qa-gates · 92.9 (A++)
-
-- `SEC-2` MUST FAIL: Dependabot covers github-actions + every package ecosystem in repo
-- `DOC-5` SHOULD FAIL: Visual proof (screenshot/GIF) in README
-
 ### P1 · family-crest · 89.6 (A)
 
 - Private repository: 5 failing check(s), 1 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
+
+### P1 · website-qa-gates · 87.5 (A)
+
+- `SEC-2` MUST FAIL: Dependabot covers github-actions + every package ecosystem in repo
+- `SEC-8` MUST FAIL: Workflows set timeout-minutes (no 6h runaway jobs)
+- `DOC-5` SHOULD FAIL: Visual proof (screenshot/GIF) in README
 
 ### P1 · vertciti-sp07-builder · 77.4 (B)
 
@@ -197,5 +198,5 @@ Generated 2026-12-14 20:01Z by `standards/audit.py` (independent assessor; live 
 | AUTH-3 DMARC | MUST | ✅ PASS | p=reject +rua |
 | AUTH-4 MTA-STS | MUST | ❌ FAIL | mode=取不到策略文件 |
 | AUTH-4 TLS-RPT | MUST | ✅ PASS | v=TLSRPTv1; rua=mailto:contact@vertciti.com |
-| AUTH-5 CAA | MUST | ✅ PASS | 0 issue "pki.goog", 0 iodef "mailto:contact@vertciti.com", 0 issue "letsencrypt.org" |
+| AUTH-5 CAA | MUST | ✅ PASS | 0 iodef "mailto:contact@vertciti.com", 0 issue "letsencrypt.org", 0 issue "pki.goog" |
 | AUTH-6 BIMI | SHOULD | 🟡 WARN | 无 BIMI（DMARC 到 reject 后再做） |
