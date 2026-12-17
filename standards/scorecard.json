@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16 14:52Z",
+ "generated": "2026-12-17 10:33Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -17,8 +17,8 @@
  "missing_repos": [],
  "summary": {
   "repos": 27,
-  "at_bar": 10,
-  "incidents": 17
+  "at_bar": 12,
+  "incidents": 15
  },
  "repos": [
   {
@@ -190,7 +190,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 42 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms"
     },
     {
      "id": "SEC-10",
@@ -372,21 +372,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 42 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 1 ms"
+     "evidence": "https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 114 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 42 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 99 ms"
     },
     {
      "id": "PUB-2",
@@ -739,21 +739,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 26 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 115 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 19 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 82 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "26 ms to first response (budget 800 ms)"
+     "evidence": "115 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -2549,21 +2549,14 @@
    "status": "archive",
    "product": "",
    "url": "",
-   "score": 77.4,
-   "grade": "B",
+   "score": 100.0,
+   "grade": "S",
    "bar": "A++",
-   "meets_bar": false,
-   "severity": "P1",
-   "must_failing": [
-    "GOV-2",
-    "SEC-8"
-   ],
+   "meets_bar": true,
+   "severity": null,
+   "must_failing": [],
    "unprobed": [],
-   "failing": [
-    "GOV-2",
-    "GOV-3",
-    "SEC-8"
-   ],
+   "failing": [],
    "not_applicable": [],
    "checks": [
     {
@@ -2577,14 +2570,14 @@
      "id": "GOV-2",
      "level": "MUST",
      "desc": "CODEOWNERS routes reviews",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "GOV-3",
      "level": "SHOULD",
      "desc": ".editorconfig for consistent whitespace",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -2612,7 +2605,7 @@
      "id": "SEC-8",
      "level": "MUST",
      "desc": "Workflows set timeout-minutes (no 6h runaway jobs)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3025,21 +3018,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 71 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 179 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 57 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 203 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "71 ms to first response (budget 800 ms)"
+     "evidence": "179 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -3272,44 +3265,35 @@
    "status": "archive",
    "product": "audit-anchor stub (retired) — live chain: vertciti-website branch audit-anchors",
    "url": "",
-   "score": 67.7,
-   "grade": "C",
+   "score": 100.0,
+   "grade": "S",
    "bar": "A++",
-   "meets_bar": false,
-   "severity": "P0",
-   "must_failing": [
-    "GOV-1",
-    "GOV-2",
-    "SEC-1"
-   ],
+   "meets_bar": true,
+   "severity": null,
+   "must_failing": [],
    "unprobed": [],
-   "failing": [
-    "GOV-1",
-    "GOV-2",
-    "GOV-3",
-    "SEC-1"
-   ],
+   "failing": [],
    "not_applicable": [],
    "checks": [
     {
      "id": "GOV-1",
      "level": "MUST",
      "desc": "LICENSE file present (or README states proprietary/pending)",
-     "ok": false,
-     "evidence": "no LICENSE/LICENSE.md/LICENSE.txt/COPYING, and no README licence section stating the status (proprietary / all rights reserved / pending)"
+     "ok": true,
+     "evidence": "no LICENSE file; README licence section states: 'proprietary'"
     },
     {
      "id": "GOV-2",
      "level": "MUST",
      "desc": "CODEOWNERS routes reviews",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
      "id": "GOV-3",
      "level": "SHOULD",
      "desc": ".editorconfig for consistent whitespace",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3323,7 +3307,7 @@
      "id": "SEC-1",
      "level": "MUST",
      "desc": "Secret scanning in CI (gitleaks or equivalent)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3331,7 +3315,7 @@
      "level": "MUST",
      "desc": "Workflows declare least-privilege `permissions:`",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "every workflow declares least-privilege permissions (workflow-level read-only, or on every job)"
     },
     {
      "id": "SEC-8",
@@ -3345,7 +3329,7 @@
      "level": "MUST",
      "desc": "Every action referenced by a workflow is pinned by full-length commit SHA (no tag or branch pins)",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "all action refs pinned by full-length SHA"
     },
     {
      "id": "DOC-8",
