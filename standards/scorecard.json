@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-19 09:39Z",
+ "generated": "2026-12-20 09:45Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -190,7 +190,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 45 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 76 ms"
     },
     {
      "id": "SEC-10",
@@ -372,21 +372,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 45 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 76 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 80 ms"
+     "evidence": "https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 70 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 45 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 76 ms"
     },
     {
      "id": "PUB-2",
@@ -739,21 +739,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 76 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 65 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 102 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 61 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "76 ms to first response (budget 800 ms)"
+     "evidence": "65 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -2815,7 +2815,7 @@
      "level": "MUST",
      "desc": "Workflows declare least-privilege `permissions:`",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "every workflow declares least-privilege permissions (workflow-level read-only, or on every job)"
     },
     {
      "id": "SEC-7",
@@ -2850,7 +2850,7 @@
      "level": "MUST",
      "desc": "Every action referenced by a workflow is pinned by full-length commit SHA (no tag or branch pins)",
      "ok": true,
-     "evidence": "no workflows"
+     "evidence": "all action refs pinned by full-length SHA"
     },
     {
      "id": "QA-1",
@@ -3018,21 +3018,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 98 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 126 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 69 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 152 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "98 ms to first response (budget 800 ms)"
+     "evidence": "126 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
