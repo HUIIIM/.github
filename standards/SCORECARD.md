@@ -1,6 +1,6 @@
 # Portfolio scorecard · 组合记分卡
 
-Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
+Generated 2026-12-22 10:48Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
 
 | repo | kind/status | score | grade | bar | incident | failing (MUST in bold) |
 |---|---|---:|---|---|---|---|
@@ -19,7 +19,7 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 | Miao | docs/active | 100.0 | S | ✓ | — | — |
 | HUIIIM | profile/active | 100.0 | S | ✓ | — | — |
 | vault-app | app/active | 37.2 | C | ✗ | P0 | 28 failing (13 MUST); private repo: detail in its own incident issue |
-| jarvis-architecture | library/active | 46.3 | C | ✗ | P0 | 16 failing (10 MUST); private repo: detail in its own incident issue |
+| jarvis-architecture | library/active | 50.7 | C | ✗ | P0 | 15 failing (9 MUST); private repo: detail in its own incident issue |
 | .github | meta/active | 100.0 | S | ✓ | — | — |
 | operator-session-permissions | skill/active | 58.9 | C | ✗ | P0 | **GOV-2**, GOV-3, **GOV-4**, **SEC-1**, **SEC-2**, SEC-5, **DOC-1**, **DOC-2**, DOC-5, DOC-7, DOC-11 |
 | agent-send-gate | library/active | 50.7 | C | ✗ | P0 | **GOV-2**, GOV-3, **GOV-4**, **SEC-1**, **SEC-2**, **SEC-3**, SEC-4, SEC-5, SEC-7, SEC-10, QA-3, **DOC-2**, DOC-4, DOC-5, DOC-7, **DOC-8**, **DOC-9** |
@@ -39,8 +39,8 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 ### P0 · vertciti-dealdesk · 94.6 (A++)
 
 - `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, referrer-policy
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 148 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 116 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 98 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 102 ms
 
 ### P0 · vertciti-translator · 88.2 (A)
 
@@ -50,11 +50,11 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 
 - `SEC-6` MUST FAIL: Workflows declare least-privilege `permissions:` — release.yml: workflow-level contents: write, packages: write (move write scopes to the job)
 - `SEC-8` MUST FAIL: Workflows set timeout-minutes (no 6h runaway jobs)
-- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 64 ms
+- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 50 ms
 - `SEC-10` SHOULD FAIL: Reproducible dependencies: lockfile or pinned requirements for every manifest
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 64 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 31 ms
-- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 64 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 50 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 52 ms
+- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 50 ms
 
 ### P0 · operator-session-permissions · 58.9 (C)
 
@@ -78,6 +78,10 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 
 - Private repository: 5 failing check(s), 4 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
 
+### P0 · jarvis-architecture · 50.7 (C)
+
+- Private repository: 15 failing check(s), 9 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
+
 ### P0 · agent-send-gate · 50.7 (C)
 
 - `GOV-2` MUST FAIL: CODEOWNERS routes reviews
@@ -97,10 +101,6 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 - `DOC-7` SHOULD FAIL: README has security + license section
 - `DOC-8` MUST FAIL: README is left-aligned (no align=center / <center>)
 - `DOC-9` MUST FAIL: README has no badge strip (shields.io / badge.svg render as '?' in private repos and the mobile app)
-
-### P0 · jarvis-architecture · 46.3 (C)
-
-- Private repository: 16 failing check(s), 10 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
 
 ### P0 · helm · 46.2 (C)
 
@@ -127,7 +127,7 @@ Generated 2026-12-21 11:12Z by `standards/audit.py` (independent assessor; live 
 - `UI-2` SHOULD FAIL: dna-drift check wired in CI (vendored DNA cannot silently diverge)
 - `OPS-1` MUST FAIL: Health endpoint (/healthz or /health)
 - `OPS-5` SHOULD FAIL: Structured logs with a request/trace id (OpenTelemetry-style)
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 135 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 114 ms
 - `PUB-2` SHOULD FAIL: Public demo or product URL registered and named in README (outsiders can see it run) — README does not mention huiiim.github.io
 - `CONT-1` SHOULD FAIL: Runbook (docs/RUNBOOK.md): deploy, rollback, backup, restore, key rotation
 - `CONT-2` SHOULD FAIL: Backup and restore are written down (a restore never tested is not a backup)
