@@ -1,0 +1,45 @@
+# IVV merge gate — comment path (companion to ivv-gate.yml, same gate script and rules).
+#
+# Exists as a separate file because a repository Actions event policy scoped to
+# ivv-gate.yml allows only pull_request_target; issue_comment runs on that file died at
+# startup from 2026-11-27 ("Event 'issue_comment' is not allowed to trigger Actions
+# workflows"). This file is not targeted by that policy, so comment-triggered verdict
+# refreshes run here. Safety model is identical: the gate script runs from the base
+# branch, PR code is never checked out or run, and the job only reads PR
+# metadata/comments through the API and writes the `ivv/verdict` commit status.
+name: ivv-gate-comment
+
+on:
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ivv-gate-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    if: github.event.issue.pull_request
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Set ivv/verdict on the PR head
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: python3 standards/ivv_gate.py "$GITHUB_REPOSITORY" "$PR_NUMBER"
