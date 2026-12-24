@@ -1,9 +1,14 @@
 # IVV merge gate (issue #84, SOTA VER-3): sets commit status `ivv/verdict` on a PR's current head
 # from the independent verdict comments (standards/ivv_gate.py has the rules).
 #
-# Safety: pull_request_target and issue_comment both run THIS file and the gate script from the
-# base branch, so a PR cannot rewrite its own gate. The PR's code is never checked out or run;
-# the job only reads PR metadata/comments through the API and writes one commit status.
+# Safety: this file and ivv-gate-comment.yml both run the gate script from the base branch,
+# so a PR cannot rewrite its own gate. The PR's code is never checked out or run; the job only
+# reads PR metadata/comments through the API and writes one commit status.
+#
+# Why two files: a repository Actions event policy scoped to this file allows only
+# pull_request_target (issue_comment runs died at startup from 2026-11-27, annotation
+# "Event 'issue_comment' is not allowed to trigger Actions workflows"). The issue_comment
+# trigger therefore lives in ivv-gate-comment.yml, which the policy does not target.
 #
 # To make it binding, add `ivv/verdict` to the required status checks of main (one admin setting).
 name: ivv-gate
@@ -11,8 +16,6 @@ name: ivv-gate
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
-  issue_comment:
-    types: [created, edited, deleted]
 
 permissions:
   contents: read
