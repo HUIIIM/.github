@@ -577,7 +577,7 @@ def env_ok(root):
 
 
 NODE_LOCKS = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb")
-PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "requirements.lock")
+PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock")
 PINNED_REQUIREMENTS = ("requirements.lock", "requirements-lock.txt")
 
 
@@ -592,13 +592,23 @@ def requirement_name(req):
     return re.sub(r"[-_.]+", "-", m.group(0)).lower() if m else ""
 
 
+EXACT_VERSION = re.compile(r"===?\s*[^\s,;*\\]+(?=[\s,;\\)]|$)")
+
+
+def pinned(req):
+    """The requirement itself is fixed to one version. A `==` in its environment marker
+    (`; python_version == "3.12"`), comment or URL is not a pin, and `==1.*` is a range."""
+    spec = re.split(r"\s#|\s--|;", req, maxsplit=1)[0]
+    return "@" not in spec and EXACT_VERSION.search(spec) is not None
+
+
 def pinned_beside(d, reqs):
     """A pip lock next to the manifest pins (`==`) every requirement the manifest names."""
     want = {requirement_name(r) for r in reqs}
     for name in PINNED_REQUIREMENTS:
         if (d / name).is_file():
             locked = requirement_lines((d / name).read_text(encoding="utf-8", errors="replace"))
-            if locked and all("==" in r for r in locked) and want <= {requirement_name(r) for r in locked}:
+            if locked and all(pinned(r) for r in locked) and want <= {requirement_name(r) for r in locked}:
                 return True
     return False
 
@@ -611,7 +621,13 @@ def workspace_patterns(d):
         pats += ws.get("packages") or [] if isinstance(ws, dict) else ws
     except (OSError, ValueError, AttributeError):
         pass
-    pats += re.findall(r"^\s*-\s*['\"]?([^'\"\s#]+)", read(d, "pnpm-workspace.yaml"), re.MULTILINE)
+    # only the list under `packages:`; the file holds other lists too (onlyBuiltDependencies, ...)
+    m = re.search(r"^packages:[ \t]*(\[[^\]]*\]|(?:(?:#[^\n]*)?\n(?:[ \t]*(?:-[^\n]*|#[^\n]*)?(?=\n|\Z)\n?)*))",
+                  read(d, "pnpm-workspace.yaml"), re.MULTILINE)
+    if m and m.group(1).startswith("["):
+        pats += [p.strip(" \t\n'\"") for p in m.group(1)[1:-1].split(",") if p.strip()]
+    elif m:
+        pats += re.findall(r"^[ \t]*-\s*['\"]?([^'\"\s#]+)", m.group(1), re.MULTILINE)
     return [p for p in pats if isinstance(p, str)]
 
 
@@ -635,7 +651,7 @@ def locked_by_workspace(root, d):
 
 def pyproject_requirements(path):
     """Every third-party requirement a pyproject.toml declares, or None when it cannot be told
-    (unparsable, Poetry tables, or dependencies computed at build time)."""
+    (unparsable, Poetry tables, a setuptools setup.py / setup.cfg, or dependencies computed at build time)."""
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8", errors="replace"))
     except tomllib.TOMLDecodeError:
@@ -643,8 +659,16 @@ def pyproject_requirements(path):
     project = data.get("project", {})
     if "poetry" in data.get("tool", {}) or {"dependencies", "optional-dependencies"} & set(project.get("dynamic", [])):
         return None
+    if "project" not in data and ((path.parent / "setup.py").exists()
+                                  or re.search(r"^\[(?:metadata|options)", read(path.parent, "setup.cfg"), re.MULTILINE)):
+        return None  # the dependencies live in the setuptools file
+    tool = data.get("tool", {})
     reqs = list(project.get("dependencies", []))
-    for group in [*project.get("optional-dependencies", {}).values(), *data.get("dependency-groups", {}).values()]:
+    groups = [*project.get("optional-dependencies", {}).values(), *data.get("dependency-groups", {}).values(),
+              tool.get("uv", {}).get("dev-dependencies", []), *tool.get("pdm", {}).get("dev-dependencies", {}).values()]
+    for env in tool.get("hatch", {}).get("envs", {}).values():
+        groups += [env.get("dependencies", []), env.get("extra-dependencies", [])]
+    for group in groups:
         reqs += [r for r in group if isinstance(r, str)]
     return reqs
 
@@ -666,7 +690,7 @@ def lockfile_ok(root):
             reqs = pyproject_requirements(m)
             if reqs is None:
                 return False
-        if not all("==" in r for r in reqs) and not pinned_beside(d, reqs):
+        if not all(pinned(r) for r in reqs) and not pinned_beside(d, reqs):
             return False
     return True
 
