@@ -269,6 +269,44 @@ class ReproducibleDependencies(unittest.TestCase):
         self.assertIs(self.grade({"pyproject.toml": '[tool.poetry.dependencies]\nhttpx = "^0.27"\n'}), False)
         self.assertIs(self.grade({"pyproject.toml": "not toml ["}), False)
 
+    def test_setuptools_files_hold_the_dependencies_of_a_pyproject_without_project(self):
+        build = {"pyproject.toml": '[build-system]\nrequires = ["setuptools"]\n'}
+        self.assertIs(self.grade({**build, "setup.py": "setup(install_requires=['httpx'])\n"}), False)
+        self.assertIs(self.grade({**build, "setup.cfg": "[options]\ninstall_requires = httpx\n"}), False)
+        self.assertIs(self.grade({**build, "setup.cfg": "[flake8]\nmax-line-length = 120\n"}), True)
+
+    def test_only_an_exact_version_is_a_pin(self):
+        for line, want in (("httpx==0.27.0", True), ("httpx[http2] == 0.27.0 ; python_version >= '3.12'", True),
+                           ("httpx==0.27.0 --hash=sha256:aa", True), ("httpx==0.27.0 # via app", True),
+                           ("httpx>=0.27; python_version == '3.12'", False), ("httpx==0.*", False),
+                           ("httpx>=0.27 # was ==0.26", False), ("httpx @ https://example.com/a?v==1", False)):
+            with self.subTest(line):
+                self.assertIs(self.grade({"requirements.txt": line + "\n"}), want)
+        head = '[project]\nname = "x"\nversion = "1"\n'
+        self.assertIs(self.grade({"pyproject.toml": head + "dependencies = [\"httpx>=0.27; python_version == '3.12'\"]\n"}), False)
+
+    def test_tool_tables_declare_dependencies_too(self):
+        head = '[project]\nname = "x"\nversion = "1"\n'
+        for table in ('[tool.uv]\ndev-dependencies = ["ruff%s"]\n', '[tool.hatch.envs.test]\ndependencies = ["ruff%s"]\n',
+                      '[tool.pdm.dev-dependencies]\nlint = ["ruff%s"]\n'):
+            with self.subTest(table):
+                self.assertIs(self.grade({"pyproject.toml": head + table % ""}), False)
+                self.assertIs(self.grade({"pyproject.toml": head + table % "==0.16.9"}), True)
+
+    def test_requirements_lock_must_cover_the_manifest(self):
+        app = {"pyproject.toml": '[project]\nname = "x"\nversion = "1"\ndependencies = ["fastapi>=0.1"]\n'}
+        self.assertIs(self.grade({**app, "requirements.lock": ""}), False)
+        self.assertIs(self.grade({**app, "requirements.lock": self.HASHED}), True)
+
+    def test_pnpm_members_come_from_the_packages_list_only(self):
+        repo = {"package.json": "{}", "pnpm-lock.yaml": "", "apps/w/package.json": "{}"}
+        for text, want in (("packages:\n  # apps\n  - 'apps/*'\n\nonlyBuiltDependencies:\n  - esbuild\n", True),
+                           ("packages:\n- apps/*\n", True), ("packages: ['apps/*', \"libs/*\"]\n", True),
+                           ("packages:\n  - libs/*\nonlyBuiltDependencies:\n  - apps/*\n", False),
+                           ("onlyBuiltDependencies:\n  - apps/*\n", False)):
+            with self.subTest(text):
+                self.assertIs(self.grade({**repo, "pnpm-workspace.yaml": text}), want)
+
 
 class SlimRunnerTimeout(unittest.TestCase):
     """SEC-8: GitHub ends ubuntu-slim jobs at 15 minutes; every other runner still needs a timeout."""
