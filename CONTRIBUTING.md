@@ -19,6 +19,12 @@ Fill in the PR template:
 - **What changed** — one paragraph, plain language
 - **How you verified it** — commands run, tests, screenshots
 - **Linked issue** — `Closes #123`
+- **Docs impact (文档影响)** — the docs you changed, or "none" with a reason
+- **Structure (结构结论)** — what changes in the code structure, or "n/a"
+- **Evidence (证据指针)** — test output or CI run for the current head
+
+Keep the last three headings and fill them in: in the `.github` repository, CI fails when one is
+missing or empty.
 
 Keep PRs small and focused: one change per PR.
 
