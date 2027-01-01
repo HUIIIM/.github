@@ -1,0 +1,25 @@
+# Checks that the PR description fills in the three required template sections.
+# Runs PR code, so: read-only token, no secrets, no persisted credentials. The description is
+# read from the event file, never passed through a shell.
+name: PR template check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  template-sections:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: "3.12"
+      - name: Check the required template sections
+        run: python3 standards/pr_template_check.py "$GITHUB_EVENT_PATH"
