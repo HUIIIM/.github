@@ -18,33 +18,81 @@ REQUIRED = ("文档影响", "结构结论", "证据指针")
 ENFORCED_SINCE = "2027-01-01T19:00:00Z"
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*)$")
-FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
+# A backtick fence has no other backtick on its opening line: ```x``` on one line is inline code.
+FENCE = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
+CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+# The signature Claude Code adds to descriptions. It says who wrote the text, so it is no evidence.
+SIGNATURE = re.compile(
+    r"^[\W_]*Generated (?:by|with) \[Claude Code\]\(\S+\)[\W_]*$"
+    r"|^\s*https://claude\.ai/code/session_\w+\s*$")
+
+
+def comment_start(line, closes_below):
+    """Where a hidden comment starts on this line, or -1.
+
+    closes_below: a later line of the same paragraph holds "-->".
+    """
+    spans = [m.span() for m in CODE_SPAN.finditer(line)]
+    for mark in re.finditer("<!--", line):
+        at = mark.start()
+        if any(a <= at < b for a, b in spans):
+            continue
+        if at <= 3 and not line[:at].strip():
+            return at  # starts the line: hidden up to "-->", or to the end of the description
+        # Inside a paragraph GitHub shows an unclosed "<!--" as plain text.
+        if closes_below or "-->" in line[at:]:
+            return at
+    return -1
+
+
+def visible(body):
+    """Yield (line, is_code) for what a reader sees: no comments and no Claude Code signature."""
+    lines = (body or "").replace("\r\n", "\n").split("\n")
+    closes_below = [False] * len(lines)
+    for i in range(len(lines) - 2, -1, -1):
+        closes_below[i] = bool(lines[i + 1].strip()) and ("-->" in lines[i + 1] or closes_below[i + 1])
+    fence, hidden = "", False
+    for number, line in enumerate(lines):
+        if fence:
+            mark = FENCE.match(line)
+            if mark and mark[1].startswith(fence) and not line.strip().strip(fence[0]):
+                fence = ""
+            yield line, True
+            continue
+        shown = ""
+        while True:
+            if hidden:
+                end = line.find("-->")
+                if end < 0:
+                    break
+                line, hidden = line[end + 3:], False
+            start = comment_start(line, closes_below[number])
+            if start < 0:
+                shown += line
+                break
+            shown, line, hidden = shown + line[:start], line[start + 4:], True
+        mark = FENCE.match(shown)
+        if mark:
+            fence = mark[1]
+            yield shown, True
+        elif not SIGNATURE.match(shown):
+            yield shown, False
 
 
 def sections(body):
     """Map each required section found in the description to the text under its heading."""
-    # GitHub hides everything after an unclosed "<!--", so it does not count as text either.
-    text = re.sub(r"<!--.*?(?:-->|\Z)", "", (body or "").replace("\r\n", "\n"), flags=re.DOTALL)
     found: dict[str, list[str]] = {}
-    current, level, fence = None, 0, ""
-    for line in text.split("\n"):
-        mark = FENCE.match(line)
-        if fence:
-            if mark and mark[1].startswith(fence) and not line.strip().strip(fence[0]):
-                fence = ""
-        elif mark:
-            fence = mark[1]
-        else:
-            heading = HEADING.match(line)
-            if heading:
-                name = next((r for r in REQUIRED if heading[2].startswith(r)), None)
-                if name:
-                    current, level = name, len(heading[1])
-                    found.setdefault(name, [])
-                    continue
-                if len(heading[1]) <= level:
-                    current = None
-                continue  # a sub-heading alone is not content
+    current, level = None, 0
+    for line, is_code in visible(body):
+        heading = None if is_code else HEADING.match(line)
+        if heading:
+            name = next((r for r in REQUIRED if heading[2].startswith(r)), None)
+            if name:
+                current, level = name, len(heading[1])
+                found.setdefault(name, [])
+            elif len(heading[1]) <= level:
+                current = None
+            continue  # a sub-heading alone is not content
         if current:
             found[current].append(line)
     return {name: "\n".join(lines) for name, lines in found.items()}
