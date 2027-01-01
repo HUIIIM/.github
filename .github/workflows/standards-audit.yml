@@ -110,15 +110,22 @@ jobs:
           cat /tmp/visibility.json
           ls /tmp/portfolio
 
+      # Disabled workflow files and CodeQL default setup are invisible in a clone. Public repositories are
+      # readable with any token; a private one needs actions:read, and without it is judged by its files.
+      - name: Read which workflows GitHub actually runs
+        env:
+          GH_TOKEN: ${{ secrets.STANDARDS_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python3 standards/workflow_states.py > /tmp/workflow-states.json  # not printed: names private repos' workflows
+
       - name: Assess (live probes on)
         run: |
           set +e
           # Private repos: score/grade/severity on the public card, failing-check detail only in their own
           # incident issue (#87, STANDARDS §考核 6). /tmp/card-full.json is unredacted and never committed.
-          python3 standards/audit.py /tmp/portfolio --live --visibility /tmp/visibility.json \
+          python3 standards/audit.py /tmp/portfolio --live --visibility /tmp/visibility.json --workflow-states /tmp/workflow-states.json \
             --json standards/scorecard.json --json-full /tmp/card-full.json --md > standards/SCORECARD.md
           echo "audit exit code: $? (2 = repos MISSING, 1 = at least one MUST failing; the scorecard is still published)"
-          python3 standards/audit.py /tmp/portfolio --live --visibility /tmp/visibility.json --incidents > /tmp/incidents.json
+          python3 standards/audit.py /tmp/portfolio --live --visibility /tmp/visibility.json --workflow-states /tmp/workflow-states.json --incidents > /tmp/incidents.json
           cat standards/SCORECARD.md >> "$GITHUB_STEP_SUMMARY"
 
       # MSG-1 (STANDARDS.md): the company sending domain passes the AUTH checks of

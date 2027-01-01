@@ -7,6 +7,8 @@
     ... --visibility vis.json        # {"repo": "PUBLIC"|"PRIVATE"|...}; see redact() (#87)
     ... --json-full full.json        # unredacted card, for incidents.py only -- never publish it
     python3 standards/audit.py ~/src --live          # also probe deployed URLs (repos.json "url")
+    ... --workflow-states st.json    # which workflow files GitHub has disabled, and what CodeQL default
+                                     # setup scans (standards/workflow_states.py writes it)
     python3 standards/audit.py ~/src --only echowatch
     python3 standards/audit.py ~/src --incidents     # JSON list of repos below the bar
 
@@ -56,6 +58,9 @@ BAR_MIN = 90
 SAFETY_MUST = {"SEC-1", "SEC-6", "GOV-1", "REL-1"}  # a failing one of these is P0 on its own
 SKIP_DIRS = {".git", "node_modules", ".venv", "venv", ".next", "dist", "build", "__pycache__", "evidence"}
 LIVE = {"enabled": False, "timeout": 12}
+# repo -> {"disabled": [workflow path], "codeql_default": {"active": bool, "languages": [..]|None}}, or None when
+# the repository's Actions state could not be read. Filled from --workflow-states; empty = judge the files alone.
+WORKFLOW_STATES: dict = {}
 
 
 # ----------------------------------------------------------------------------- helpers
@@ -179,12 +184,56 @@ def drop_disabled(text):
     return "\n".join(lines)
 
 
-def workflows(root):
-    """All workflow files, YAML comments and never-running (`if: false`) steps/jobs removed:
-    a tool named in a comment, or wired up but disabled, is not a tool that runs."""
+def disabled_workflows(root):
+    """Names of the workflow files GitHub reports as disabled for this repository (never run)."""
+    state = WORKFLOW_STATES.get(root.name) or {}
+    return {Path(p).name for p in state.get("disabled", []) if p.startswith(".github/workflows/")}
+
+
+def enabled_workflow_files(root):
+    """Workflow files that can run. Checks that credit a tool for running read these; checks on how a
+    file is written (permissions, timeouts, pins) read every file, because a disabled one can come back."""
     d = root / ".github" / "workflows"
+    off = disabled_workflows(root)
+    return [f for f in sorted(d.glob("*.y*ml")) if f.name not in off] if d.is_dir() else []
+
+
+def workflows(root):
+    """All enabled workflow files, YAML comments and never-running (`if: false`) steps/jobs removed:
+    a tool named in a comment, or wired up but disabled, is not a tool that runs."""
     return "\n".join(drop_disabled(COMMENT.sub("", f.read_text(encoding="utf-8", errors="replace")))
-                     for f in sorted(d.glob("*.y*ml"))) if d.is_dir() else ""
+                     for f in enabled_workflow_files(root))
+
+
+def noting_disabled(root, ok):
+    """A failing result says which disabled workflow files were not counted, so the cause is visible."""
+    off = sorted(disabled_workflows(root))
+    return ok if ok or not off else (False, f"disabled on GitHub, not counted: {', '.join(off)}")
+
+
+def sast_ok(root):
+    """SEC-3: an enabled CodeQL workflow, or CodeQL default setup that scans the repository's own code.
+
+    Turning default setup on makes GitHub disable the workflow file that ran CodeQL, so the file alone
+    says nothing either way. Default setup counts only for languages its last successful run analysed:
+    one that scans nothing but the workflow files (`actions`) has not looked at the code."""
+    if uses_tool(root, "github/codeql-action/init", "github/codeql-action/analyze"):
+        return True
+    default = (WORKFLOW_STATES.get(root.name) or {}).get("codeql_default") or {}
+    if not default.get("active"):
+        return noting_disabled(root, False)
+    if default.get("languages") is None:
+        return False, "CodeQL default setup is on, but no successful analysis could be read"
+    scanned = set(default["languages"])
+    present = {lang for lang, suffixes in CODEQL_SOURCES.items() if any(iter_files(root, suffixes))}
+    missing = sorted(present - scanned)
+    shown = ", ".join(sorted(scanned)) or "nothing"
+    if missing or not scanned - {"actions"}:
+        return False, f"CodeQL default setup scans {shown}; not scanned: {', '.join(missing) or 'any source code'}"
+    return True, f"CodeQL default setup scans {shown}"
+
+
+CODEQL_SOURCES = {"python": (".py",), "javascript-typescript": (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx")}
 
 
 def substantive(root, *paths, min_chars=40):
@@ -363,11 +412,8 @@ def run_commands(root, pr_only=False):
     a command chain that cannot fail (`pytest || true`) does not count, and with pr_only only
     workflows triggered by pull_request are read.
     """
-    d = root / ".github" / "workflows"
     cmds = []
-    if not d.is_dir():
-        return cmds
-    for f in sorted(d.glob("*.y*ml")):
+    for f in enabled_workflow_files(root):
         text = drop_disabled(COMMENT.sub("", f.read_text(encoding="utf-8", errors="replace")))
         if pr_only and not PR_TRIGGER.search(text):
             continue
@@ -521,14 +567,11 @@ def verified_scanner_run(root):
     a pinned sha256 and runs a real scan. A checksum-verified binary is stronger than
     an action that downloads an unverified one (SOTA SEC-A5), so it counts; a bare
     `run: echo gitleaks` or a binary from anywhere else does not."""
-    d = root / ".github" / "workflows"
-    if not d.is_dir():
-        return False
     source = re.compile(r"https://github\.com/gitleaks/gitleaks/releases/download/")
     verify = re.compile(r"\bsha256sum\s+(?:-c|--check)\b|\bshasum\s+-a\s*256\s+(?:-c|--check)\b")
     pinned = re.compile(r"\b[0-9a-f]{64}\b")
     scan = re.compile(r"^\s*(?:-\s*)?(?:run:\s*)?(?:\./)?gitleaks\s+(?:git|detect|dir|protect)\b", re.MULTILINE)
-    for f in sorted(d.glob("*.y*ml")):
+    for f in enabled_workflow_files(root):
         text = f.read_text(encoding="utf-8", errors="replace")
         if all(p.search(text) for p in (source, verify, pinned, scan)):
             return True
@@ -733,13 +776,13 @@ CHECKS = [
      lambda r: substantive(r, "SECURITY.md", ".github/SECURITY.md", "docs/SECURITY.md")),
     # ---- supply chain / security ----
     ("SEC-1", "MUST", ALL, {"active", "archive", "placeholder"}, "Secret scanning in CI (gitleaks or equivalent)",
-     lambda r: uses_tool(r, *SECRET_SCANNERS) or verified_scanner_run(r)),
+     lambda r: noting_disabled(r, uses_tool(r, *SECRET_SCANNERS) or verified_scanner_run(r))),
     ("SEC-2", "MUST", ALL - {"profile"}, {"active"}, "Dependabot covers github-actions + every package ecosystem in repo",
      lambda r: dependabot_ok(r)),
     ("SEC-3", "MUST", CODE, {"active"}, "CodeQL / SAST runs on PRs",
-     lambda r: uses_tool(r, "github/codeql-action/init", "github/codeql-action/analyze")),
+     sast_ok),
     ("SEC-4", "SHOULD", CODE, {"active"}, "Dependency review blocks vulnerable additions on PRs",
-     lambda r: uses_tool(r, "actions/dependency-review-action")),
+     lambda r: noting_disabled(r, uses_tool(r, "actions/dependency-review-action"))),
     ("SEC-5", "SHOULD", ALL - {"profile"}, {"active"}, "OpenSSF Scorecard published",
      lambda r: uses_tool(r, "ossf/scorecard-action")),
     ("SEC-6", "MUST", ALL, {"active", "archive", "placeholder"}, "Workflows declare least-privilege `permissions:`",
@@ -980,6 +1023,9 @@ def main():
     json_full = args[args.index("--json-full") + 1] if "--json-full" in args else None
     vis_file = args[args.index("--visibility") + 1] if "--visibility" in args else None
     visibility = json.loads(Path(vis_file).read_text(encoding="utf-8")) if vis_file else None
+    states_file = args[args.index("--workflow-states") + 1] if "--workflow-states" in args else None
+    if states_file:
+        WORKFLOW_STATES.update(json.loads(Path(states_file).read_text(encoding="utf-8")))
     md = "--md" in args
     incidents = "--incidents" in args
     LIVE["enabled"] = "--live" in args
