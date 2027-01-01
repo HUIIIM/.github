@@ -270,6 +270,38 @@ class ReproducibleDependencies(unittest.TestCase):
         self.assertIs(self.grade({"pyproject.toml": "not toml ["}), False)
 
 
+    def test_review_findings_do_not_pass(self):
+        """Independent review of #224: inputs the first version let through."""
+        head = '[project]\nname = "x"\nversion = "1"\n'
+        loose = head + 'dependencies = ["httpx>=0.27"]\n'
+        build = '[build-system]\nrequires = ["setuptools"]\n'
+        cases = {
+            "setup.py": {"pyproject.toml": build, "setup.py": "setup(install_requires=['x'])\n"},
+            "setup.cfg": {"pyproject.toml": build, "setup.cfg": "[options]\ninstall_requires = x\n"},
+            "marker": {"pyproject.toml": head + "dependencies = [\"httpx>=0.27; python_version == '3.12'\"]\n"},
+            "marker, requirements": {"requirements.txt": "httpx>=0.27; python_version == '3.12'\n"},
+            "uv dev": {"pyproject.toml": head + '[tool.uv]\ndev-dependencies = ["ruff"]\n'},
+            "hatch env": {"pyproject.toml": head + '[tool.hatch.envs.default]\ndependencies = ["ruff"]\n'},
+            "wildcard": {"pyproject.toml": head + 'dependencies = ["httpx==0.*"]\n'},
+            "wildcard, requirements": {"requirements.txt": "httpx==0.*\n"},
+            "empty lock": {"pyproject.toml": loose, "requirements.lock": ""},
+            "other pnpm list": {"package.json": "{}", "pnpm-lock.yaml": "", "esbuild/package.json": "{}",
+                                "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\nonlyBuiltDependencies:\n  - esbuild\n"},
+        }
+        for name, files in cases.items():
+            with self.subTest(name):
+                self.assertIs(self.grade(files), False)
+
+    def test_exact_pins_still_pass(self):
+        for req in ("x==1.0", "x == 1.0", "x[extra]==1.0", "x===1.0", "x==1.0 ; sys_platform == 'win32'",
+                    "x==1.0 --hash=sha256:aa", "x==1.0  # why it is here", "x==1.0 \\"):
+            with self.subTest(req):
+                self.assertIs(self.grade({"requirements.txt": req + "\n"}), True)
+        locked = {"pyproject.toml": '[project]\nname = "x"\nversion = "1"\ndependencies = ["httpx>=0.27"]\n',
+                  "requirements.lock": "httpx==0.27.0\n"}
+        self.assertIs(self.grade(locked), True)
+
+
 class SlimRunnerTimeout(unittest.TestCase):
     """SEC-8: GitHub ends ubuntu-slim jobs at 15 minutes; every other runner still needs a timeout."""
 

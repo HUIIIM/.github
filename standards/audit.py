@@ -577,7 +577,7 @@ def env_ok(root):
 
 
 NODE_LOCKS = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb")
-PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock", "requirements.lock")
+PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock")
 PINNED_REQUIREMENTS = ("requirements.lock", "requirements-lock.txt")
 
 
@@ -592,13 +592,19 @@ def requirement_name(req):
     return re.sub(r"[-_.]+", "-", m.group(0)).lower() if m else ""
 
 
+def is_pinned(req):
+    """`name==1.2.3`: an exact version. A `==` inside an environment marker and a `==1.*` wildcard are not pins."""
+    spec = re.split(r";|\s--hash=|\s#", req, maxsplit=1)[0]
+    return re.search(r"===?\s*[^\s,*]+\s*(?:\\\s*)?$", spec) is not None
+
+
 def pinned_beside(d, reqs):
     """A pip lock next to the manifest pins (`==`) every requirement the manifest names."""
     want = {requirement_name(r) for r in reqs}
     for name in PINNED_REQUIREMENTS:
         if (d / name).is_file():
             locked = requirement_lines((d / name).read_text(encoding="utf-8", errors="replace"))
-            if locked and all("==" in r for r in locked) and want <= {requirement_name(r) for r in locked}:
+            if locked and all(is_pinned(r) for r in locked) and want <= {requirement_name(r) for r in locked}:
                 return True
     return False
 
@@ -611,7 +617,9 @@ def workspace_patterns(d):
         pats += ws.get("packages") or [] if isinstance(ws, dict) else ws
     except (OSError, ValueError, AttributeError):
         pass
-    pats += re.findall(r"^\s*-\s*['\"]?([^'\"\s#]+)", read(d, "pnpm-workspace.yaml"), re.MULTILINE)
+    block = re.search(r"^packages:[^\n]*\n((?:[ \t]*(?:-[^\n]*|#[^\n]*)?(?:\n|$))*)", read(d, "pnpm-workspace.yaml"), re.MULTILINE)
+    if block:  # only the `packages:` list: the file has other lists (onlyBuiltDependencies, ...)
+        pats += re.findall(r"^\s*-\s*['\"]?([^'\"\s#]+)", block.group(1), re.MULTILINE)
     return [p for p in pats if isinstance(p, str)]
 
 
@@ -635,13 +643,18 @@ def locked_by_workspace(root, d):
 
 def pyproject_requirements(path):
     """Every third-party requirement a pyproject.toml declares, or None when it cannot be told
-    (unparsable, Poetry tables, or dependencies computed at build time)."""
+    (unparsable, Poetry/uv/Hatch/PDM tables, setup.py or setup.cfg, or dependencies computed at build time)."""
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8", errors="replace"))
     except tomllib.TOMLDecodeError:
         return None
     project = data.get("project", {})
-    if "poetry" in data.get("tool", {}) or {"dependencies", "optional-dependencies"} & set(project.get("dynamic", [])):
+    tool = data.get("tool", {})
+    elsewhere = ("poetry" in tool or "dev-dependencies" in tool.get("uv", {}) or "envs" in tool.get("hatch", {})
+                 or "dev-dependencies" in tool.get("pdm", {}))
+    if elsewhere or {"dependencies", "optional-dependencies"} & set(project.get("dynamic", [])):
+        return None
+    if exists(path.parent, "setup.py", "setup.cfg"):
         return None
     reqs = list(project.get("dependencies", []))
     for group in [*project.get("optional-dependencies", {}).values(), *data.get("dependency-groups", {}).values()]:
@@ -666,7 +679,7 @@ def lockfile_ok(root):
             reqs = pyproject_requirements(m)
             if reqs is None:
                 return False
-        if not all("==" in r for r in reqs) and not pinned_beside(d, reqs):
+        if not all(is_pinned(r) for r in reqs) and not pinned_beside(d, reqs):
             return False
     return True
 
