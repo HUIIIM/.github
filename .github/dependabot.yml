@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     labels: ["dependencies"]
     open-pull-requests-limit: 5
+    # init and analyze must run the same version, or CodeQL fails: bump them in one PR.
+    groups:
+      codeql-action:
+        patterns: ["github/codeql-action*"]
   - package-ecosystem: "npm"
     directory: "/standards/a11y"
     schedule:
