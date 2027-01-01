@@ -35,31 +35,34 @@ def verdict(sha, word, extra=""):
     return f"### 独立评估 · SOTA v1.0 · {sha[:7]}\n判定：{word}{extra}\n\n| 条款 | 结论 |"
 
 
-class Scope(unittest.TestCase):
-    def test_human_pr_is_out_of_scope(self):
+class Coverage(unittest.TestCase):
+    """Hub ruling #96 item 3 / #102: coverage is "a verdict is on record", not author identity."""
+
+    def test_human_pr_without_verdict_is_pending(self):  # (a)
         state, desc = g.evaluate(pr(), [commit("someone@example.com")], [])
-        self.assertEqual(state, "success")
-        self.assertIn("outside IVV scope", desc)
+        self.assertEqual(state, "pending")
+        self.assertIn("Awaiting an independent verdict", desc)
 
-    def test_claude_committer_is_in_scope(self):
-        c = commit("someone@example.com")
-        c["commit"]["committer"]["email"] = "noreply@anthropic.com"
-        self.assertTrue(g.in_scope(pr(), [c]))
+    def test_dependabot_pr_with_na_succeeds(self):  # (b)
+        bot = "49699333+dependabot[bot]@users.noreply.github.com"
+        cs = [comment(verdict(HEAD, "N/A", "（依赖升级，无条款涉及）"))]
+        self.assertEqual(g.evaluate(pr(user="dependabot[bot]"), [commit(bot)], cs)[0], "success")
 
-    def test_claude_app_opened_pr_is_in_scope(self):
-        self.assertTrue(g.in_scope(pr(user="claude[bot]"), [commit("x@y.z")]))
+    def test_author_rewritten_pr_with_pass_succeeds(self):  # (c)
+        rewritten = commit("130162274+HUIIIM@users.noreply.github.com")
+        self.assertEqual(g.evaluate(pr(), [rewritten], [comment(verdict(HEAD, "PASS"))])[0], "success")
 
-    def test_claude_app_commit_identity_is_in_scope(self):
-        # e.g. 781e62a in #72: authored as claude[bot] in a PR opened by HUIIIM
-        bot = commit(email="209825114+claude[bot]@users.noreply.github.com")
-        self.assertTrue(g.in_scope(pr(), [bot]))
-        by_login = commit(email="someone@example.com")
-        by_login["author"] = {"login": "claude[bot]"}
-        self.assertTrue(g.in_scope(pr(), [by_login]))
+    def test_author_rewritten_pr_without_verdict_is_pending(self):  # (d) closes the 7490265996 hole
+        rewritten = commit("130162274+HUIIIM@users.noreply.github.com")
+        self.assertEqual(g.evaluate(pr(), [rewritten], [])[0], "pending")
 
-    def test_bot_card_pr_is_out_of_scope(self):
+    def test_bot_card_pr_without_verdict_is_pending(self):
         bot = "41898282+github-actions[bot]@users.noreply.github.com"
-        self.assertFalse(g.in_scope(pr(user="github-actions[bot]"), [commit(bot)]))
+        self.assertEqual(g.evaluate(pr(user="github-actions[bot]"), [commit(bot)], [])[0], "pending")
+
+    def test_scope_helpers_are_gone(self):
+        for name in ("in_scope", "_is_claude", "CLAUDE_EMAIL", "CLAUDE_APP_LOGINS", "CLAUDE_BOT_EMAIL_SUFFIX"):
+            self.assertFalse(hasattr(g, name), name)
 
 
 class Gate(unittest.TestCase):
