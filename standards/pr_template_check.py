@@ -18,31 +18,71 @@ REQUIRED = ("文档影响", "结构结论", "证据指针")
 ENFORCED_SINCE = "2027-01-01T19:00:00Z"
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*)$")
+# List bullets, list numbers and quote marks in front of a line's text.
+MARKERS = r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$)))+"
+LEAD = re.compile(rf"^(?:{MARKERS})?[ \t]*(?:\[[ xX]\](?=[ \t]|$))?")
+# Where a block may open: at most 3 spaces in, or as the text of a list item (after its box) or quote.
+OPENS = rf"^(?:(?P<lead>{MARKERS}(?:\t| {{0,4}}))(?:\[[ xX]\][ \t]+)?| {{0,3}})"
 # A backtick fence has no other backtick on its opening line: ```x``` on one line is inline code.
-FENCE = re.compile(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})")
-CODE_SPAN = re.compile(r"(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)")
+FENCE = re.compile(OPENS + r"(?P<fence>`{3,}(?=[^`]*$)|~{3,})")
+COMMENT_BLOCK = re.compile(OPENS + r"<!--")
+# What matters inside a paragraph: an escaped character, a code span or a comment mark.
+TOKEN = re.compile(r"\\[!-/:-@\[-`{-~]|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<!--")
 # The signature Claude Code adds to descriptions. It says who wrote the text, so it is no evidence.
 SIGNATURE = re.compile(
-    r"^[\W_]*Generated (?:by|with) \[Claude Code\]\(\S+\)[\W_]*$"
+    r"^[\W_]*Generated (?:by|with) \[Claude Code\]\([^\s)]+\)[\W_]*$"
     r"|^\s*https://claude\.ai/code/session_\w+\s*$")
 
 
-def comment_start(line, closes_below):
-    """Where a hidden comment starts on this line, or -1.
+def without_comments(line, hidden, closes_below):
+    """Remove the comments from one line outside code blocks.
 
+    hidden is "" or the kind of comment still open from the line before: "block" or "inline".
     closes_below: a later line of the same paragraph holds "-->".
+    Returns the visible text and the kind of comment left open.
     """
-    spans = [m.span() for m in CODE_SPAN.finditer(line)]
-    for mark in re.finditer("<!--", line):
-        at = mark.start()
-        if any(a <= at < b for a, b in spans):
-            continue
-        if at <= 3 and not line[:at].strip():
-            return at  # starts the line: hidden up to "-->", or to the end of the description
-        # Inside a paragraph GitHub shows an unclosed "<!--" as plain text.
-        if closes_below or "-->" in line[at:]:
-            return at
-    return -1
+    shown, at = [], 0
+    if hidden:
+        end = line.find("-->")
+        if end < 0:
+            return "", hidden
+        at, block = end + 3, hidden == "block"
+    else:
+        block = bool(COMMENT_BLOCK.match(line))
+    last_close = line.rfind("-->")
+    while True:
+        # A line that starts with a comment is raw HTML: no code spans, no escapes.
+        start = line.find("<!--", at) if block else -1
+        if not block:
+            token = TOKEN.search(line, at)
+            while token and token[0] != "<!--":
+                token = TOKEN.search(line, token.end())
+            # GitHub shows a mark that is never closed in its paragraph as plain text.
+            if token and (closes_below or last_close >= token.start() + 2):
+                start = token.start()
+        if start < 0:
+            return "".join(shown) + line[at:], ""
+        shown.append(line[at:start])
+        if last_close < start + 2:
+            return "".join(shown), "block" if block else "inline"
+        at = line.find("-->", start + 2) + 3
+
+
+def fence_state(line, lead, fence):
+    """Say what one line does to an open code block: "in", "closes" it, or is "past" its list item or quote."""
+    text = line.strip()
+    if ">" in lead:
+        if not text.startswith(">"):
+            return "past"
+        text = text.lstrip("> \t")
+    else:
+        flat = line.expandtabs(4)
+        indent = len(flat) - len(flat.lstrip()) - len(lead.expandtabs(4))
+        if text and indent < 0:
+            return "past"
+        if indent > 3:
+            return "in"
+    return "closes" if text.startswith(fence) and not text.strip(fence[0]) else "in"
 
 
 def visible(body):
@@ -51,31 +91,21 @@ def visible(body):
     closes_below = [False] * len(lines)
     for i in range(len(lines) - 2, -1, -1):
         closes_below[i] = bool(lines[i + 1].strip()) and ("-->" in lines[i + 1] or closes_below[i + 1])
-    fence, hidden = "", False
+    fence = lead = hidden = ""
     for number, line in enumerate(lines):
-        if fence:
-            mark = FENCE.match(line)
-            if mark and mark[1].startswith(fence) and not line.strip().strip(fence[0]):
-                fence = ""
+        state = fence_state(line, lead, fence) if fence else "past"
+        if state != "past":
+            fence = "" if state == "closes" else fence
             yield line, True
             continue
-        shown = ""
-        while True:
-            if hidden:
-                end = line.find("-->")
-                if end < 0:
-                    break
-                line, hidden = line[end + 3:], False
-            start = comment_start(line, closes_below[number])
-            if start < 0:
-                shown += line
-                break
-            shown, line, hidden = shown + line[:start], line[start + 4:], True
-        mark = FENCE.match(shown)
+        mark = None if hidden else FENCE.match(line)
+        fence = mark["fence"] if mark else ""
         if mark:
-            fence = mark[1]
-            yield shown, True
-        elif not SIGNATURE.match(shown):
+            lead = mark["lead"] or ""
+            yield line, True
+            continue
+        shown, hidden = without_comments(line, hidden, closes_below[number])
+        if not SIGNATURE.match(shown):
             yield shown, False
 
 
@@ -94,7 +124,8 @@ def sections(body):
                 current = None
             continue  # a sub-heading alone is not content
         if current:
-            found[current].append(line)
+            # A bullet, a list number or a ticked box alone is not content.
+            found[current].append(line if is_code else LEAD.sub("", line, count=1))
     return {name: "\n".join(lines) for name, lines in found.items()}
 
 
