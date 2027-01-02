@@ -123,24 +123,42 @@ class Missing(unittest.TestCase):
     def test_edges_of_comments(self):
         self.assertEqual(self.first("\n    <!-- sample"), [])  # indented code
         self.assertEqual(self.first("-<!-- sample"), [])  # no space: not a list item
+        self.assertEqual(self.first("-     <!-- sample"), [])  # indented code in a list item
+        self.assertEqual(self.evidence("- [ ] <!-- TODO"), ["证据指针"])
+        self.assertEqual(self.evidence("run 7 <!-- x -->"), [])
+        self.assertEqual(self.evidence(". <!--> run"), [])
         self.assertEqual(self.evidence("<!--> run"), [])  # the shortest comment there is
         self.assertEqual(self.evidence(". <!-- a\nb --> `<!-- x -->`"), [])  # back in the paragraph: code counts
         self.assertEqual(self.first("<!-- a\n```\n-->\nrun"), [])  # a fence inside a comment opens nothing
 
     def test_bullet_number_or_box_alone_is_not_content(self):
-        for text in ("-", "1.", "2)", "- [x]", "- [ ]", "> 1.", "1. [x]"):
+        for text in ("-", "1.", "2)", "- [x]", "- [X]", "- [ ]", "> 1.", "1. [x]"):
             self.assertEqual(self.evidence(text), ["证据指针"], text)
         for text in ("- run", "1. run", "- [x] run", "> run", "1.5", "[x](https://example.com)", "```\n1.\n```"):
             self.assertEqual(self.evidence(text), [], text)
 
     def test_code_block_in_a_list_or_quote_ends(self):
-        for text in ("- ```\n  run\n  ```", "> ```\n> run\n> ```", "1. ~~~\n   run\n   ~~~"):
+        for text in ("- ```\n  run\n  ```", "> ```\n> run\n> ```", "1. ~~~\n   run\n   ~~~",
+                     "> ```\n> <!-- a\n> ```"):
             self.assertEqual(self.first(text), [], text)
 
     def test_code_block_ends_only_at_its_own_fence(self):
         self.assertEqual(self.first("````\nrun\n```\n````"), [])
         self.assertEqual(self.first("```\nrun\n``` x\n"), ["结构结论", "证据指针"])
         self.assertEqual(self.first("```\nrun\n~~~\n"), ["结构结论", "证据指针"])
+
+    def test_code_block_ends_with_its_list_item_or_quote(self):
+        for text in ("> ```\n> run\n\nafter", "> ```\n> run", "- ```\n  run\n\nafter", "1. ~~~\n   run", "- [x] ```\n  run"):
+            self.assertEqual(self.first(text), [], text)
+        self.assertEqual(self.first("- ```\n  a\n\n  <!-- b\n  ```"), [])  # a blank line does not end it
+
+    def test_plain_code_block_is_not_closed_by_what_it_shows(self):
+        for inner in ("> ```", "    ```", "- ```"):
+            self.assertEqual(self.first(f"```\n{inner}\n<!-- a\n```"), [], inner)
+        self.assertEqual(self.first("- ```\n      ```\n  <!-- a\n  ```"), [])
+
+    def test_code_block_may_be_indented_up_to_3(self):
+        self.assertEqual(self.first("   ```\n<!-- a\n   ```"), [])
 
     def test_repeated_section_keeps_its_text(self):
         self.assertEqual(c.missing(FILLED + "\n## 证据指针\n"), [])

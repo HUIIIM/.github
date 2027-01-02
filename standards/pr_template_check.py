@@ -21,10 +21,11 @@ HEADING = re.compile(r"^ {0,3}(#{1,6})\s+(.*)$")
 # List bullets, list numbers and quote marks in front of a line's text.
 MARKERS = r"(?:[ \t]*(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$)))+"
 LEAD = re.compile(rf"^(?:{MARKERS})?[ \t]*(?:\[[ xX]\](?=[ \t]|$))?")
+# Where a block may open: at most 3 spaces in, or as the text of a list item (after its box) or quote.
+OPENS = rf"^(?:(?P<lead>{MARKERS}(?:\t| {{0,4}}))(?:\[[ xX]\][ \t]+)?| {{0,3}})"
 # A backtick fence has no other backtick on its opening line: ```x``` on one line is inline code.
-FENCE = re.compile(rf"^(?:{MARKERS}[ \t]*| {{0,3}})(`{{3,}}(?=[^`]*$)|~{{3,}})")
-# A comment that starts a line, or the text of a list item or quote.
-COMMENT_BLOCK = re.compile(rf"^(?:{MARKERS}[ \t]*| {{0,3}})<!--")
+FENCE = re.compile(OPENS + r"(?P<fence>`{3,}(?=[^`]*$)|~{3,})")
+COMMENT_BLOCK = re.compile(OPENS + r"<!--")
 # What matters inside a paragraph: an escaped character, a code span or a comment mark.
 TOKEN = re.compile(r"\\[!-/:-@\[-`{-~]|(?<!`)(`+)(?!`).*?(?<!`)\1(?!`)|<!--")
 # The signature Claude Code adds to descriptions. It says who wrote the text, so it is no evidence.
@@ -67,24 +68,40 @@ def without_comments(line, hidden, closes_below):
         at = line.find("-->", start + 2) + 3
 
 
+def fence_state(line, lead, fence):
+    """Say what one line does to an open code block: "in", "closes" it, or is "past" its list item or quote."""
+    text = line.strip()
+    if ">" in lead:
+        if not text.startswith(">"):
+            return "past"
+        text = text.lstrip("> \t")
+    else:
+        flat = line.expandtabs(4)
+        indent = len(flat) - len(flat.lstrip()) - len(lead.expandtabs(4))
+        if text and indent < 0:
+            return "past"
+        if indent > 3:
+            return "in"
+    return "closes" if text.startswith(fence) and not text.strip(fence[0]) else "in"
+
+
 def visible(body):
     """Yield (line, is_code) for what a reader sees: no comments and no Claude Code signature."""
     lines = (body or "").replace("\r\n", "\n").split("\n")
     closes_below = [False] * len(lines)
     for i in range(len(lines) - 2, -1, -1):
         closes_below[i] = bool(lines[i + 1].strip()) and ("-->" in lines[i + 1] or closes_below[i + 1])
-    fence = hidden = ""
+    fence = lead = hidden = ""
     for number, line in enumerate(lines):
-        if fence:
-            # The closing line may be indented as part of a list item, or carry its quote mark.
-            end = line.strip(" \t>")
-            if end.startswith(fence) and not end.strip(fence[0]):
-                fence = ""
+        state = fence_state(line, lead, fence) if fence else "past"
+        if state != "past":
+            fence = "" if state == "closes" else fence
             yield line, True
             continue
         mark = None if hidden else FENCE.match(line)
+        fence = mark["fence"] if mark else ""
         if mark:
-            fence = mark[1]
+            lead = mark["lead"] or ""
             yield line, True
             continue
         shown, hidden = without_comments(line, hidden, closes_below[number])
