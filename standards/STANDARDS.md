@@ -87,9 +87,9 @@ CONT-1/CONT-2 运行手册与备份恢复 · PRIV-1 数据处理声明 · AI-1/A
 - **GOV-6 SHOULD** 仓内有 `SECURITY.md`（漏洞上报路径不只靠组织默认文件）。
 
 ### 安全与供应链 SEC
-- **SEC-1 MUST** CI 跑 secret 扫描（gitleaks）。
+- **SEC-1 MUST** CI 跑 secret 扫描（gitleaks）。在 GitHub 上被停用的工作流文件不算在跑（SEC-3、SEC-4 及其他「CI 跑什么」的检查同此）。
 - **SEC-2 MUST** Dependabot 覆盖 `github-actions` 和仓库里的每个包生态（pip / npm / docker）。
-- **SEC-3 MUST** 代码仓 PR 跑 CodeQL。
+- **SEC-3 MUST** 代码仓 PR 跑 CodeQL：启用中的工作流，或 GitHub 的 CodeQL 默认设置（default setup）。默认设置须真的扫到仓里的 Python／JavaScript 源码；只扫工作流文件（`actions`）不算。
 - **SEC-4 SHOULD** PR 跑 dependency-review，拦截新引入的已知漏洞。
 - **SEC-5 SHOULD** 发布 OpenSSF Scorecard。
 - **SEC-6 MUST** 每个 workflow 声明最小权限 `permissions:`（默认 `contents: read`）。

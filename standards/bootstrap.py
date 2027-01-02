@@ -3,6 +3,7 @@
 
     python3 standards/bootstrap.py ~/src/echowatch            # dry run: print the plan
     python3 standards/bootstrap.py ~/src/echowatch --write    # apply
+    ... --workflow-states st.json   # from workflow_states.py: no CodeQL workflow where default setup already runs
 
 What it does (all idempotent, never overwrites an existing file):
   * adds CODEOWNERS and .editorconfig
@@ -179,7 +180,7 @@ def codeql_languages(root):
     return langs
 
 
-def plan(root):
+def plan(root, states=None):
     meta = REGISTRY.get(root.name, {"kind": "app", "status": "active"})
     kind, status = meta["kind"], meta["status"]
     if status == "fork":
@@ -205,7 +206,9 @@ def plan(root):
             if "dependency-review-action" not in existing:
                 add(".github/workflows/dependency-review.yml", (TPL / "workflows/dependency-review.yml").read_text(encoding="utf-8"), "dependency review (SEC-4)")
             langs = codeql_languages(root)
-            if "codeql-action/init" not in existing and langs:
+            # Default setup rejects the results of a CodeQL workflow, so adding one only adds a red check.
+            default_setup = ((states or {}).get(root.name) or {}).get("codeql_default", {}).get("active")
+            if "codeql-action/init" not in existing and langs and not default_setup:
                 body = (TPL / "workflows/codeql.yml").read_text(encoding="utf-8").replace("__LANGUAGES__", ", ".join(langs))
                 add(".github/workflows/codeql.yml", body, f"CodeQL {langs} (SEC-3)")
         dep = plan_dependabot(root)
@@ -229,7 +232,10 @@ def main():
         sys.exit(__doc__)
     root = Path(sys.argv[1]).expanduser().resolve()
     write = "--write" in sys.argv
-    acts = plan(root)
+    states = None
+    if "--workflow-states" in sys.argv:
+        states = json.loads(Path(sys.argv[sys.argv.index("--workflow-states") + 1]).read_text(encoding="utf-8"))
+    acts = plan(root, states)
     for p, content, why in acts:
         print(("WRITE " if write else "PLAN  ") + f"{p.relative_to(root)}  — {why}")
         if write:
