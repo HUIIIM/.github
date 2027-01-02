@@ -1,5 +1,5 @@
 {
- "generated": "2027-01-01 11:51Z",
+ "generated": "2027-01-02 10:50Z",
  "bar": "A++",
  "bar_min": 90,
  "live": true,
@@ -190,7 +190,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms"
     },
     {
      "id": "SEC-10",
@@ -372,7 +372,7 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms"
     },
     {
      "id": "REL-2",
@@ -386,7 +386,7 @@
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": false,
-     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms"
+     "evidence": "https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms"
     },
     {
      "id": "PUB-2",
@@ -739,21 +739,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 64 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/ -> 402 in 33 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 45 ms"
+     "evidence": "https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 20 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "64 ms to first response (budget 800 ms)"
+     "evidence": "33 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -2689,7 +2689,7 @@
    "status": "active",
    "product": "vertciti Helm — Miao 的个人 AI 团队 App（N=1）",
    "url": "https://huiiim.github.io/helm/",
-   "score": 47.3,
+   "score": 51.6,
    "grade": "C",
    "bar": "A++",
    "meets_bar": false,
@@ -2699,7 +2699,6 @@
     "SEC-1",
     "SEC-2",
     "SEC-3",
-    "QA-1",
     "QA-2",
     "DOC-1",
     "DOC-2",
@@ -2718,7 +2717,6 @@
     "SEC-5",
     "SEC-7",
     "SEC-9",
-    "QA-1",
     "QA-2",
     "QA-3",
     "QA-4",
@@ -2734,8 +2732,7 @@
     "REL-2",
     "PUB-2",
     "CONT-1",
-    "CONT-2",
-    "PRIV-1"
+    "CONT-2"
    ],
    "not_applicable": [],
    "checks": [
@@ -2835,7 +2832,7 @@
      "level": "SHOULD",
      "desc": "[live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy",
      "ok": false,
-     "evidence": "missing: content-security-policy, x-content-type-options, frame, referrer-policy"
+     "evidence": "missing: content-security-policy, x-content-type-options, frame, strict-transport-security, referrer-policy"
     },
     {
      "id": "SEC-10",
@@ -2855,7 +2852,7 @@
      "id": "QA-1",
      "level": "MUST",
      "desc": "CI workflow runs tests on PRs",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
@@ -3017,21 +3014,21 @@
      "level": "MUST",
      "desc": "[live] Deployed URL answers (2xx/3xx) within 12 s",
      "ok": true,
-     "evidence": "https://huiiim.github.io/helm/ -> 200 in 291 ms"
+     "evidence": "https://huiiim.github.io/helm/ -> 200 in 260 ms"
     },
     {
      "id": "REL-2",
      "level": "SHOULD",
      "desc": "[live] Health endpoint returns 200 on the deployment",
      "ok": false,
-     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 165 ms"
+     "evidence": "https://huiiim.github.io/helm/healthz -> 404 in 93 ms"
     },
     {
      "id": "PERF-1",
      "level": "SHOULD",
      "desc": "[live] Landing response within 800 ms from the assessor",
      "ok": true,
-     "evidence": "291 ms to first response (budget 800 ms)"
+     "evidence": "260 ms to first response (budget 800 ms)"
     },
     {
      "id": "PUB-2",
@@ -3058,7 +3055,7 @@
      "id": "PRIV-1",
      "level": "SHOULD",
      "desc": "Data handling stated: retention / what is stored / redaction (PRIVACY.md or a section)",
-     "ok": false,
+     "ok": true,
      "evidence": ""
     },
     {
