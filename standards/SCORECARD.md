@@ -1,6 +1,6 @@
 # Portfolio scorecard · 组合记分卡
 
-Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
+Generated 2027-01-02 10:50Z by `standards/audit.py` (independent assessor; live probes on). Bar = **A++** (score ≥ 90 and no failing MUST). Below the bar is an incident with the severity shown. Grades: S ≥95 · A++ ≥90 · A ≥85 · B ≥70 · C <70. Unprobed checks count as failed.
 
 | repo | kind/status | score | grade | bar | incident | failing (MUST in bold) |
 |---|---|---:|---|---|---|---|
@@ -27,7 +27,7 @@ Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live 
 | vertciti-prototype | app/archive | 77.4 | B | ✗ | P1 | 3 failing (2 MUST); private repo: detail in its own incident issue |
 | vertciti-ts-spaces | docs/archive | 58.1 | C | ✗ | P0 | 5 failing (4 MUST); private repo: detail in its own incident issue |
 | vertciti-auto-gpt | app/archive | 58.1 | C | ✗ | P0 | 5 failing (4 MUST); private repo: detail in its own incident issue |
-| helm | app/active | 47.3 | C | ✗ | P0 | **GOV-2**, GOV-3, **SEC-1**, **SEC-2**, **SEC-3**, SEC-4, SEC-5, SEC-7, SEC-9, **QA-1**, **QA-2**, QA-3, QA-4, QA-5, **DOC-1**, **DOC-2**, **DOC-3**, DOC-4, DOC-5, **UI-1**, UI-2, **OPS-1**, REL-2, PUB-2, CONT-1, CONT-2, PRIV-1 |
+| helm | app/active | 51.6 | C | ✗ | P0 | **GOV-2**, GOV-3, **SEC-1**, **SEC-2**, **SEC-3**, SEC-4, SEC-5, SEC-7, SEC-9, **QA-2**, QA-3, QA-4, QA-5, **DOC-1**, **DOC-2**, **DOC-3**, DOC-4, DOC-5, **UI-1**, UI-2, **OPS-1**, REL-2, PUB-2, CONT-1, CONT-2 |
 | skill-card-gate | skill/active | 98.2 | S | ✓ | — | DOC-5 |
 | vertciti-anchors | tool/archive | 100.0 | S | ✓ | — | — |
 | family-crest | library/active | 89.6 | A | ✗ | P1 | 5 failing (1 MUST); private repo: detail in its own incident issue |
@@ -39,8 +39,8 @@ Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live 
 ### P0 · vertciti-dealdesk · 94.6 (A++)
 
 - `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, referrer-policy
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 64 ms
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 45 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://vertciti-dealdesk.vercel.app/app/ -> 402 in 33 ms
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://vertciti-dealdesk.vercel.app/app/healthz -> 402 in 20 ms
 
 ### P0 · vertciti-translator · 88.2 (A)
 
@@ -50,11 +50,11 @@ Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live 
 
 - `SEC-6` MUST FAIL: Workflows declare least-privilege `permissions:` — release.yml: workflow-level contents: write, packages: write (move write scopes to the job)
 - `SEC-8` MUST FAIL: Workflows set timeout-minutes (no 6h runaway jobs)
-- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms
+- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms
 - `SEC-10` SHOULD FAIL: Reproducible dependencies: lockfile or pinned requirements for every manifest
-- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms
+- `REL-1` MUST FAIL: [live] Deployed URL answers (2xx/3xx) within 12 s — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms
 - `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://demo.vertciti.com/healthz -> [Errno -2] Name or service not known in 2 ms
-- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 41 ms
+- `PERF-1` SHOULD FAIL: [live] Landing response within 800 ms from the assessor — https://demo.vertciti.com/ -> [Errno -2] Name or service not known in 22 ms
 
 ### P0 · operator-session-permissions · 58.9 (C)
 
@@ -77,6 +77,34 @@ Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live 
 ### P0 · vertciti-auto-gpt · 58.1 (C)
 
 - Private repository: 5 failing check(s), 4 of them MUST. Which checks, with evidence, is recorded only in the repository's own `standards-incident` issue (STANDARDS.md §考核 6).
+
+### P0 · helm · 51.6 (C)
+
+- `GOV-2` MUST FAIL: CODEOWNERS routes reviews
+- `GOV-3` SHOULD FAIL: .editorconfig for consistent whitespace
+- `SEC-1` MUST FAIL: Secret scanning in CI (gitleaks or equivalent)
+- `SEC-2` MUST FAIL: Dependabot covers github-actions + every package ecosystem in repo
+- `SEC-3` MUST FAIL: CodeQL / SAST runs on PRs
+- `SEC-4` SHOULD FAIL: Dependency review blocks vulnerable additions on PRs
+- `SEC-5` SHOULD FAIL: OpenSSF Scorecard published
+- `SEC-7` SHOULD FAIL: .env.example documents config; .env is git-ignored
+- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, strict-transport-security, referrer-policy
+- `QA-2` MUST FAIL: Linter/formatter enforced in CI (ruff/eslint/biome/prettier)
+- `QA-3` SHOULD FAIL: pre-commit hooks mirror CI
+- `QA-4` SHOULD FAIL: Type checking in CI (mypy/pyright/tsc)
+- `QA-5` SHOULD FAIL: Browser-level test or contrast gate in CI (playwright / contrast)
+- `DOC-1` MUST FAIL: README has a quickstart
+- `DOC-2` MUST FAIL: Product one-pager docs/PRODUCT.md
+- `DOC-3` MUST FAIL: CHANGELOG.md (Keep a Changelog)
+- `DOC-4` SHOULD FAIL: Architecture doc or diagram
+- `DOC-5` SHOULD FAIL: Visual proof (screenshot/GIF) in README
+- `UI-1` MUST FAIL: Vendored vertciti DNA stylesheet (dna.css / dna-tailwind.css)
+- `UI-2` SHOULD FAIL: dna-drift check wired in CI (vendored DNA cannot silently diverge)
+- `OPS-1` MUST FAIL: Health endpoint (/healthz or /health)
+- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 93 ms
+- `PUB-2` SHOULD FAIL: Public demo or product URL registered and named in README (outsiders can see it run) — README does not mention huiiim.github.io
+- `CONT-1` SHOULD FAIL: Runbook (docs/RUNBOOK.md): deploy, rollback, backup, restore, key rotation
+- `CONT-2` SHOULD FAIL: Backup and restore are written down (a restore never tested is not a backup)
 
 ### P0 · jarvis-architecture · 50.7 (C)
 
@@ -101,36 +129,6 @@ Generated 2027-01-01 11:51Z by `standards/audit.py` (independent assessor; live 
 - `DOC-7` SHOULD FAIL: README has security + license section
 - `DOC-8` MUST FAIL: README is left-aligned (no align=center / <center>)
 - `DOC-9` MUST FAIL: README has no badge strip (shields.io / badge.svg render as '?' in private repos and the mobile app)
-
-### P0 · helm · 47.3 (C)
-
-- `GOV-2` MUST FAIL: CODEOWNERS routes reviews
-- `GOV-3` SHOULD FAIL: .editorconfig for consistent whitespace
-- `SEC-1` MUST FAIL: Secret scanning in CI (gitleaks or equivalent)
-- `SEC-2` MUST FAIL: Dependabot covers github-actions + every package ecosystem in repo
-- `SEC-3` MUST FAIL: CodeQL / SAST runs on PRs
-- `SEC-4` SHOULD FAIL: Dependency review blocks vulnerable additions on PRs
-- `SEC-5` SHOULD FAIL: OpenSSF Scorecard published
-- `SEC-7` SHOULD FAIL: .env.example documents config; .env is git-ignored
-- `SEC-9` SHOULD FAIL: [live] Security headers on the deployed site: CSP, nosniff, frame protection, HSTS, Referrer-Policy — missing: content-security-policy, x-content-type-options, frame, referrer-policy
-- `QA-1` MUST FAIL: CI workflow runs tests on PRs
-- `QA-2` MUST FAIL: Linter/formatter enforced in CI (ruff/eslint/biome/prettier)
-- `QA-3` SHOULD FAIL: pre-commit hooks mirror CI
-- `QA-4` SHOULD FAIL: Type checking in CI (mypy/pyright/tsc)
-- `QA-5` SHOULD FAIL: Browser-level test or contrast gate in CI (playwright / contrast)
-- `DOC-1` MUST FAIL: README has a quickstart
-- `DOC-2` MUST FAIL: Product one-pager docs/PRODUCT.md
-- `DOC-3` MUST FAIL: CHANGELOG.md (Keep a Changelog)
-- `DOC-4` SHOULD FAIL: Architecture doc or diagram
-- `DOC-5` SHOULD FAIL: Visual proof (screenshot/GIF) in README
-- `UI-1` MUST FAIL: Vendored vertciti DNA stylesheet (dna.css / dna-tailwind.css)
-- `UI-2` SHOULD FAIL: dna-drift check wired in CI (vendored DNA cannot silently diverge)
-- `OPS-1` MUST FAIL: Health endpoint (/healthz or /health)
-- `REL-2` SHOULD FAIL: [live] Health endpoint returns 200 on the deployment — https://huiiim.github.io/helm/healthz -> 404 in 165 ms
-- `PUB-2` SHOULD FAIL: Public demo or product URL registered and named in README (outsiders can see it run) — README does not mention huiiim.github.io
-- `CONT-1` SHOULD FAIL: Runbook (docs/RUNBOOK.md): deploy, rollback, backup, restore, key rotation
-- `CONT-2` SHOULD FAIL: Backup and restore are written down (a restore never tested is not a backup)
-- `PRIV-1` SHOULD FAIL: Data handling stated: retention / what is stored / redaction (PRIVACY.md or a section)
 
 ### P0 · vault-app · 37.2 (C)
 
