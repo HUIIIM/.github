@@ -94,9 +94,9 @@ CONT-1/CONT-2 运行手册与备份恢复 · PRIV-1 数据处理声明 · AI-1/A
 - **SEC-5 SHOULD** 发布 OpenSSF Scorecard。
 - **SEC-6 MUST** 每个 workflow 声明最小权限 `permissions:`（默认 `contents: read`）。
 - **SEC-7 SHOULD** `.env.example` 列出全部配置项；`.gitignore` 忽略 `.env`。
-- **SEC-8 MUST** 每个 job 设 `timeout-minutes`——防止失控任务跑满 6 小时。
+- **SEC-8 MUST** 每个 job 设 `timeout-minutes`——防止失控任务跑满 6 小时。`runs-on: ubuntu-slim` 除外：GitHub 对该 runner 固定 15 分钟终止（[出处](https://docs.github.com/en/actions/reference/runners/github-hosted-runners)）。
 - **SEC-9 SHOULD**（线上实测）部署站响应头齐全：CSP、`X-Content-Type-Options: nosniff`、frame 保护、HSTS、Referrer-Policy。
-- **SEC-10 SHOULD** 依赖可复现：每个 manifest 旁有锁文件，或 requirements 全部 `==` 钉死。
+- **SEC-10 SHOULD** 依赖可复现：每个 manifest 旁有锁文件，或 requirements 全部 `==` 钉死。npm／yarn／pnpm workspace 的成员包由 workspace 根的锁文件覆盖；`requirements-lock.txt`／`requirements.lock` 须钉住 manifest 列出的每个包；没有声明依赖的 `pyproject.toml` 无需锁。
 - **SEC-11 MUST** workflow 引用的每个 action 必须钉全长 commit SHA（40 位十六进制），禁止 tag／分支钉（如 `@v7`、`@main`）；本地 action（`./` 前缀）与 docker 镜像引用不在此列。
 - Actions 钉版形式统一：核心 action 亦按 SEC-11 钉全长 SHA、行尾注释标明对应版本，如 `actions/checkout@<40 位 SHA>  # v7`、`actions/setup-python@<40 位 SHA>  # v7`、`actions/setup-node@<40 位 SHA>  # v7`。
 

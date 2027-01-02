@@ -40,6 +40,7 @@ import ssl
 import sys
 import time
 import tokenize
+import tomllib
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -477,6 +478,8 @@ def all_jobs_have_timeouts(root):
             m = re.match(r"^(\s+)runs-on:", line)
             if not m:
                 continue
+            if re.match(r"^\s+runs-on:\s*['\"]?ubuntu-slim['\"]?\s*$", line):
+                continue  # GitHub ends every job on this runner at 15 minutes
             indent = m.group(1)
             # the job's own keys share runs-on's indent; a step-level timeout does not count
             j = i - 1
@@ -573,26 +576,111 @@ def env_ok(root):
     return any(iter_files(root, (".env.example",))) and ".env" in ignore
 
 
+NODE_LOCKS = ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb")
+PYTHON_LOCKS = ("uv.lock", "poetry.lock", "pdm.lock")
+PINNED_REQUIREMENTS = ("requirements.lock", "requirements-lock.txt")
+
+
+def requirement_lines(text):
+    """The requirements of a pip file: no blank lines, comments, options (-r, -e) or the indented
+    `--hash=` / `# via` continuation lines pip-compile writes under each pin."""
+    return [s for s in (raw.strip() for raw in text.splitlines()) if s and not s.startswith(("#", "-"))]
+
+
+def requirement_name(req):
+    m = re.match(r"[A-Za-z0-9][A-Za-z0-9._-]*", req)
+    return re.sub(r"[-_.]+", "-", m.group(0)).lower() if m else ""
+
+
+def is_pinned(req):
+    """`name==1.2.3`: an exact version. A `==` inside an environment marker and a `==1.*` wildcard are not pins."""
+    spec = re.split(r";|\s--hash=|\s#", req, maxsplit=1)[0]
+    return re.search(r"===?\s*[^\s,*]+\s*(?:\\\s*)?$", spec) is not None
+
+
+def pinned_beside(d, reqs):
+    """A pip lock next to the manifest pins (`==`) every requirement the manifest names."""
+    want = {requirement_name(r) for r in reqs}
+    for name in PINNED_REQUIREMENTS:
+        if (d / name).is_file():
+            locked = requirement_lines((d / name).read_text(encoding="utf-8", errors="replace"))
+            if locked and all(is_pinned(r) for r in locked) and want <= {requirement_name(r) for r in locked}:
+                return True
+    return False
+
+
+def workspace_patterns(d):
+    """Globs of the npm/yarn/pnpm workspaces whose root is d (empty when d is not a workspace root)."""
+    pats = []
+    try:
+        ws = json.loads((d / "package.json").read_text(encoding="utf-8", errors="replace")).get("workspaces") or []
+        pats += ws.get("packages") or [] if isinstance(ws, dict) else ws
+    except (OSError, ValueError, AttributeError):
+        pass
+    block = re.search(r"^packages:[^\n]*\n((?:[ \t]*(?:-[^\n]*|#[^\n]*)?(?:\n|$))*)", read(d, "pnpm-workspace.yaml"), re.MULTILINE)
+    if block:  # only the `packages:` list: the file has other lists (onlyBuiltDependencies, ...)
+        pats += re.findall(r"^\s*-\s*['\"]?([^'\"\s#]+)", block.group(1), re.MULTILINE)
+    return [p for p in pats if isinstance(p, str)]
+
+
+def glob_match(pattern, rel):
+    body = re.escape(pattern.removeprefix("./").rstrip("/")).replace(r"\*\*", ".+").replace(r"\*", "[^/]+")
+    return re.fullmatch(body, rel) is not None
+
+
+def locked_by_workspace(root, d):
+    """One lockfile at a workspace root locks every member package (npm writes no other)."""
+    for up in d.parents:
+        if up != root and root not in up.parents:
+            break
+        if any((up / lock).exists() for lock in NODE_LOCKS):
+            rel, pats = d.relative_to(up).as_posix(), workspace_patterns(up)
+            if (any(glob_match(p, rel) for p in pats if not p.startswith("!"))
+                    and not any(glob_match(p[1:], rel) for p in pats if p.startswith("!"))):
+                return True
+    return False
+
+
+def pyproject_requirements(path):
+    """Every third-party requirement a pyproject.toml declares, or None when it cannot be told
+    (unparsable, Poetry/uv/Hatch/PDM tables, setup.py or setup.cfg, or dependencies computed at build time)."""
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8", errors="replace"))
+    except tomllib.TOMLDecodeError:
+        return None
+    project = data.get("project", {})
+    tool = data.get("tool", {})
+    elsewhere = ("poetry" in tool or "dev-dependencies" in tool.get("uv", {}) or "envs" in tool.get("hatch", {})
+                 or "dev-dependencies" in tool.get("pdm", {}))
+    if elsewhere or {"dependencies", "optional-dependencies"} & set(project.get("dynamic", [])):
+        return None
+    if exists(path.parent, "setup.py", "setup.cfg"):
+        return None
+    reqs = list(project.get("dependencies", []))
+    for group in [*project.get("optional-dependencies", {}).values(), *data.get("dependency-groups", {}).values()]:
+        reqs += [r for r in group if isinstance(r, str)]
+    return reqs
+
+
 def lockfile_ok(root):
-    """Every package manifest has a lockfile (or pinned requirements) next to it."""
-    manifests = list(iter_files(root, ("package.json",))) + list(iter_files(root, ("pyproject.toml", "requirements.txt")))
-    if not manifests:
-        return True
-    for m in manifests:
+    """SEC-10: every package manifest that declares dependencies is locked: a lockfile next to it
+    (or at the root of its npm/yarn/pnpm workspace), or every requirement pinned with `==`."""
+    for m in iter_files(root, ("package.json", "pyproject.toml", "requirements.txt")):
         d = m.parent
         if m.name == "package.json":
-            if not any((d / l).exists() for l in ("package-lock.json", "pnpm-lock.yaml", "yarn.lock", "bun.lockb")):
+            if not any((d / lock).exists() for lock in NODE_LOCKS) and not locked_by_workspace(root, d):
                 return False
-        elif m.name == "requirements.txt":
-            lines = [l.strip() for l in m.read_text(encoding="utf-8", errors="replace").splitlines()
-                     if l.strip() and not l.startswith(("#", "-"))]
-            if lines and not all("==" in l for l in lines):
+            continue
+        if m.name == "requirements.txt":
+            reqs = requirement_lines(m.read_text(encoding="utf-8", errors="replace"))
+        elif (d / "requirements.txt").exists() or any((d / lock).exists() for lock in PYTHON_LOCKS):
+            continue  # judged by the requirements file, or locked
+        else:
+            reqs = pyproject_requirements(m)
+            if reqs is None:
                 return False
-        elif m.name == "pyproject.toml":
-            if (d / "requirements.txt").exists():
-                continue  # judged by the requirements file above
-            if not any((d / l).exists() for l in ("uv.lock", "poetry.lock", "pdm.lock", "requirements.lock")):
-                return False
+        if not all(is_pinned(r) for r in reqs) and not pinned_beside(d, reqs):
+            return False
     return True
 
 

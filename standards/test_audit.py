@@ -223,6 +223,103 @@ class CheckoutPathDoesNotChangeGrades(unittest.TestCase):
             self.assertIs(result(root, "SEC-10"), True)
 
 
+class ReproducibleDependencies(unittest.TestCase):
+    """SEC-10 false positives: hash locks, npm workspaces, a pyproject that declares nothing."""
+
+    def grade(self, files):
+        with tempfile.TemporaryDirectory() as a:
+            return result(make(a, files), "SEC-10")
+
+    HASHED = "fastapi==1.0 \\\n    --hash=sha256:aa \\\n    --hash=sha256:bb\n    # via app\n"
+
+    def test_indented_hash_and_via_lines_are_not_requirements(self):
+        self.assertIs(self.grade({"requirements.txt": self.HASHED}), True)
+        self.assertIs(self.grade({"requirements.txt": self.HASHED + "jinja2>=3\n"}), False)
+
+    def test_lock_beside_requirements_must_cover_every_name(self):
+        lock = {"requirements-lock.txt": self.HASHED}
+        self.assertIs(self.grade({"requirements.txt": "FastAPI>=0.1\n", **lock}), True)
+        self.assertIs(self.grade({"requirements.txt": "fastapi>=0.1\njinja2>=3\n", **lock}), False)
+        self.assertIs(self.grade({"requirements.txt": "fastapi>=0.1\n", "requirements-lock.txt": "fastapi>=0.1\n"}), False)
+        self.assertIs(self.grade({"requirements.txt": "fastapi>=0.1\n"}), False)
+
+    def test_workspace_root_lock_covers_members_only(self):
+        ws = {"package.json": '{"workspaces": ["packages/*", "!packages/private"]}', "packages/a/package.json": "{}"}
+        lock = {"package-lock.json": "{}"}
+        self.assertIs(self.grade({**ws, **lock}), True)
+        self.assertIs(self.grade(ws), False)
+        self.assertIs(self.grade({**ws, **lock, "tools/b/package.json": "{}"}), False)
+        self.assertIs(self.grade({**ws, **lock, "packages/private/package.json": "{}"}), False)
+        self.assertIs(self.grade({"package.json": "{}", "a/package.json": "{}", **lock}), False)
+        obj = {"package.json": '{"workspaces": {"packages": ["packages/**"]}}', "packages/a/b/package.json": "{}"}
+        self.assertIs(self.grade({**obj, "yarn.lock": ""}), True)
+        pnpm = {"package.json": "{}", "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\n", "apps/w/package.json": "{}"}
+        self.assertIs(self.grade({**pnpm, "pnpm-lock.yaml": ""}), True)
+
+    def test_pyproject_needs_a_lock_only_for_unpinned_dependencies(self):
+        head = '[project]\nname = "x"\nversion = "1"\n'
+        self.assertIs(self.grade({"pyproject.toml": "[tool.ruff]\nline-length = 120\n"}), True)
+        self.assertIs(self.grade({"pyproject.toml": head + "dependencies = []\n"}), True)
+        dev = '[project.optional-dependencies]\ndev = ["pytest==9.0"]\n'
+        self.assertIs(self.grade({"pyproject.toml": head + "dependencies = []\n" + dev}), True)
+        self.assertIs(self.grade({"pyproject.toml": head + 'dependencies = ["httpx>=0.27"]\n'}), False)
+        self.assertIs(self.grade({"pyproject.toml": head + 'dependencies = ["httpx>=0.27"]\n', "uv.lock": ""}), True)
+        self.assertIs(self.grade({"pyproject.toml": head + '[dependency-groups]\ndev = ["ruff"]\n'}), False)
+        self.assertIs(self.grade({"pyproject.toml": head + 'dynamic = ["dependencies"]\n'}), False)
+        self.assertIs(self.grade({"pyproject.toml": '[tool.poetry.dependencies]\nhttpx = "^0.27"\n'}), False)
+        self.assertIs(self.grade({"pyproject.toml": "not toml ["}), False)
+
+
+    def test_review_findings_do_not_pass(self):
+        """Independent review of #224: inputs the first version let through."""
+        head = '[project]\nname = "x"\nversion = "1"\n'
+        loose = head + 'dependencies = ["httpx>=0.27"]\n'
+        build = '[build-system]\nrequires = ["setuptools"]\n'
+        cases = {
+            "setup.py": {"pyproject.toml": build, "setup.py": "setup(install_requires=['x'])\n"},
+            "setup.cfg": {"pyproject.toml": build, "setup.cfg": "[options]\ninstall_requires = x\n"},
+            "marker": {"pyproject.toml": head + "dependencies = [\"httpx>=0.27; python_version == '3.12'\"]\n"},
+            "marker, requirements": {"requirements.txt": "httpx>=0.27; python_version == '3.12'\n"},
+            "uv dev": {"pyproject.toml": head + '[tool.uv]\ndev-dependencies = ["ruff"]\n'},
+            "hatch env": {"pyproject.toml": head + '[tool.hatch.envs.default]\ndependencies = ["ruff"]\n'},
+            "wildcard": {"pyproject.toml": head + 'dependencies = ["httpx==0.*"]\n'},
+            "wildcard, requirements": {"requirements.txt": "httpx==0.*\n"},
+            "empty lock": {"pyproject.toml": loose, "requirements.lock": ""},
+            "other pnpm list": {"package.json": "{}", "pnpm-lock.yaml": "", "esbuild/package.json": "{}",
+                                "pnpm-workspace.yaml": "packages:\n  - 'apps/*'\nonlyBuiltDependencies:\n  - esbuild\n"},
+        }
+        for name, files in cases.items():
+            with self.subTest(name):
+                self.assertIs(self.grade(files), False)
+
+    def test_exact_pins_still_pass(self):
+        for req in ("x==1.0", "x == 1.0", "x[extra]==1.0", "x===1.0", "x==1.0 ; sys_platform == 'win32'",
+                    "x==1.0 --hash=sha256:aa", "x==1.0  # why it is here", "x==1.0 \\"):
+            with self.subTest(req):
+                self.assertIs(self.grade({"requirements.txt": req + "\n"}), True)
+        locked = {"pyproject.toml": '[project]\nname = "x"\nversion = "1"\ndependencies = ["httpx>=0.27"]\n',
+                  "requirements.lock": "httpx==0.27.0\n"}
+        self.assertIs(self.grade(locked), True)
+
+
+class SlimRunnerTimeout(unittest.TestCase):
+    """SEC-8: GitHub ends ubuntu-slim jobs at 15 minutes; every other runner still needs a timeout."""
+
+    def test_only_the_slim_runner_is_exempt(self):
+        for runner, want in (("ubuntu-slim", True), ("ubuntu-latest", False), ("[self-hosted, ubuntu-slim]", False)):
+            wf = f"on: push\njobs:\n  a:\n    runs-on: {runner}\n    steps:\n      - run: x\n"
+            with tempfile.TemporaryDirectory() as a:
+                self.assertIs(result(make(a, {".github/workflows/ci.yml": wf}), "SEC-8"), want, runner)
+
+    def test_bootstrap_leaves_generated_workflows_alone(self):
+        body = "on: push\npermissions:\n  contents: read\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - run: x\n"
+        mark = "# This file was automatically generated by gh-aw (v1). DO NOT EDIT.\n"
+        for text, edited in ((mark + body, False), (body, True)):
+            with tempfile.TemporaryDirectory() as a:
+                root = make(a, {".github/workflows/x.lock.yml": text})
+                self.assertEqual(any(p.name == "x.lock.yml" for p, _, _ in bootstrap.plan(root)), edited)
+
+
 class LeastPrivilegeAndRealTools(unittest.TestCase):
     """SEC-6 reads workflow-level permissions; QA-1/QA-2 need the tool to be the command that runs."""
 
