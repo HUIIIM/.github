@@ -17,10 +17,13 @@ import argparse
 import json
 import re
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
 DOH = ["https://cloudflare-dns.com/dns-query", "https://dns.google/resolve"]
+# Cloudflare 会以 403（error 1010）拒绝默认的 Python-urllib UA，因此必须自报身份（与 audit.py 相同）
+USER_AGENT = "vertciti-standards-audit/2.0 (+https://github.com/HUIIIM/.github)"
 
 
 def resolve_txt(name: str) -> list[str]:
@@ -51,12 +54,16 @@ def _resolve(name: str, rtype: str) -> list[str]:
     raise RuntimeError(f"所有 DoH 解析器都失败：{last}")
 
 
-def https_get(url: str) -> str | None:
+def https_get(url: str) -> tuple[str, str]:
+    """返回 (正文, 错误)。取不到时正文为空，错误写明原因，供记分卡当证据。"""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
-        with urllib.request.urlopen(url, timeout=15) as r:
-            return r.read().decode("utf-8", "replace")
-    except Exception:  # noqa: BLE001
-        return None
+        with urllib.request.urlopen(req, timeout=15) as r:
+            return r.read().decode("utf-8", "replace"), ""
+    except urllib.error.HTTPError as e:
+        return "", f"HTTP {e.code}"
+    except Exception as e:  # noqa: BLE001
+        return "", str(e) or type(e).__name__
 
 
 class Report:
@@ -121,10 +128,15 @@ def check(domain: str, selector: str | None) -> Report:
     if not sts_txt:
         rep.add("AUTH-4 MTA-STS", "MUST", False, "无 _mta-sts TXT")
     else:
-        pol = https_get(f"https://mta-sts.{domain}/.well-known/mta-sts.txt") or ""
+        pol, err = https_get(f"https://mta-sts.{domain}/.well-known/mta-sts.txt")
         mode = _wellknown(pol, "mode")
-        rep.add("AUTH-4 MTA-STS", "MUST", mode == "enforce",
-                f"mode={mode or '取不到策略文件'}")
+        if err:
+            detail = f"取不到策略文件（{err}）"
+        elif not mode:
+            detail = "策略文件缺 mode 字段"
+        else:
+            detail = f"mode={mode}" + ("" if mode == "enforce" else "（需 enforce）")
+        rep.add("AUTH-4 MTA-STS", "MUST", mode == "enforce", detail)
     # AUTH-4b TLS-RPT
     rpt = [t for t in resolve_txt(f"_smtp._tls.{domain}") if t.lower().startswith("v=tlsrptv1")]
     rep.add("AUTH-4 TLS-RPT", "MUST", bool(rpt), rpt[0] if rpt else "无 _smtp._tls TXT")

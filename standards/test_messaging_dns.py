@@ -4,6 +4,7 @@
 """
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest import mock
 
@@ -18,7 +19,8 @@ GOOD = {
 }
 
 
-def run(records, selector=None, caa=("0 issue \"letsencrypt.org\"",)):
+def run(records, selector=None, caa=("0 issue \"letsencrypt.org\"",),
+        policy=("version: STSv1\nmode: enforce\n", "")):
     def txt(name):
         return list(records.get(name, []))
 
@@ -26,7 +28,7 @@ def run(records, selector=None, caa=("0 issue \"letsencrypt.org\"",)):
         return list(caa) if rtype == "CAA" else txt(name)
 
     with mock.patch.object(dns, "resolve_txt", txt), mock.patch.object(dns, "_resolve", resolve), \
-            mock.patch.object(dns, "https_get", lambda url: "version: STSv1\nmode: enforce\n"):
+            mock.patch.object(dns, "https_get", lambda url: policy):
         return dns.check("example.com", selector)
 
 
@@ -50,6 +52,43 @@ class UnevaluatedMustFails(unittest.TestCase):
         rep.add("AUTH-6 BIMI", "SHOULD", None, "none")
         self.assertEqual(rep.rows[0][2], "WARN")
         self.assertFalse(rep.fail)
+
+
+class MtaStsEvidence(unittest.TestCase):
+    def row(self, policy):
+        rep = run(GOOD, policy=policy)
+        return next((st, d) for r, _lvl, st, d in rep.rows if r == "AUTH-4 MTA-STS")
+
+    def test_enforce_passes(self):
+        self.assertEqual(self.row(("version: STSv1\nmode: enforce\n", "")), ("PASS", "mode=enforce"))
+
+    def test_testing_mode_fails_and_names_the_mode(self):
+        st, detail = self.row(("version: STSv1\nmode: testing\n", ""))
+        self.assertEqual(st, "FAIL")
+        self.assertIn("mode=testing", detail)
+
+    def test_unreachable_policy_fails_and_names_the_error(self):
+        st, detail = self.row(("", "HTTP 403"))
+        self.assertEqual(st, "FAIL")
+        self.assertIn("HTTP 403", detail)
+
+    def test_policy_without_mode_is_not_called_unreachable(self):
+        st, detail = self.row(("version: STSv1\n", ""))
+        self.assertEqual(st, "FAIL")
+        self.assertNotIn("取不到", detail)
+
+
+class HttpsGet(unittest.TestCase):
+    def test_sends_the_assessor_user_agent_and_reports_http_errors(self):
+        seen = []
+
+        def refuse(req, timeout):
+            seen.append(req.get_header("User-agent"))
+            raise urllib.error.HTTPError(req.full_url, 403, "Forbidden", None, None)
+
+        with mock.patch.object(dns.urllib.request, "urlopen", refuse):
+            self.assertEqual(dns.https_get("https://mta-sts.example.com/x"), ("", "HTTP 403"))
+        self.assertEqual(seen, [dns.USER_AGENT])
 
 
 if __name__ == "__main__":
